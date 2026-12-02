@@ -4,4 +4,3 @@
 # stops reporting it (the gate fails on a stale one). A new high advisory means update or replace the
 # package. A PR that adds an entry fails this check; only the owner merges it, past the check; an agent
 # never does.
-GHSA-fc5q-39xc-vjpf  picomatch ReDoS: globs we write ourselves at build and test time only, no visitor input reaches one; no fixed release (4.0.7 is latest), re-check when picomatch publishes a fix
