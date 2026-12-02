@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { magnificationHits } from '../helpers/facts';
 import { distFiles } from './dist';
 
-// Owner ruling 2026-11-17: 10x only
-describe('the built pages claim no magnification but 10x', () => {
+// Owner rulings: 2026-11-17 10x only; 2026-12-02 3x added
+describe('the built pages claim no magnification but 3x and 10x', () => {
   const pages = distFiles().filter((f) => f.endsWith('.html'));
   it('finds pages', () => expect(pages.length).toBeGreaterThan(0));
   it.each(pages)('%s: visible text, alt text and meta content', (page) => {
