@@ -24,6 +24,16 @@
     "author": "KTRON",
     "licence": "Owner's own photo"
   },
+  "soldering": {
+    "source": "https://www.pexels.com/photo/working-with-computer-hardware-12863114/",
+    "author": "Jacob Yavin",
+    "licence": "Pexels License"
+  },
+  "pcb": {
+    "source": "https://www.pexels.com/photo/close-up-of-an-electronic-circuit-board-40068136/",
+    "author": "Ivan Chumak",
+    "licence": "Pexels License"
+  },
   "quality": {
     "source": "https://ktron.my/",
     "author": "KTRON",

@@ -4,7 +4,9 @@ import zh from '../../src/i18n/zh.json';
 import { page } from './dist';
 
 const ORDER = ['top', 'why', 'services', 'how', 'traceability', 'numbers', 'quality', 'area', 'faq', 'contact'];
-const SERVICES = ['trimming', 'deflashing', 'inspection', 'sorting'] as const;
+const SERVICES = ['trimming', 'deflashing', 'inspection', 'sorting', 'soldering'] as const;
+/** The photos on the service cards, in order: soldering shows two. */
+const SERVICE_PHOTOS = ['trimming', 'deflashing', 'inspection', 'sorting', 'soldering', 'pcb'] as const;
 
 describe.each([['/', en], ['/zh/', zh]] as const)('%s sections', (path, s) => {
   const doc = page(path);
@@ -15,9 +17,9 @@ describe.each([['/', en], ['/zh/', zh]] as const)('%s sections', (path, s) => {
   it('one h1, the headline', () => {
     expect(text('h1')).toEqual([s['hero.title']]);
   });
-  it('four service cards with their names', () => {
+  it('five service cards with their names', () => {
     expect(text('#services h3')).toEqual(SERVICES.map((k) => s[`services.${k}.name`]));
-    expect(doc.querySelectorAll('#services img')).toHaveLength(4);
+    expect(doc.querySelectorAll('#services img')).toHaveLength(SERVICE_PHOTOS.length);
   });
   it('every image has alt text in this language, width and height', () => {
     const alts = Object.entries(s).filter(([k]) => /^photo\..+\.alt$/.test(k)).map(([, v]) => v);
@@ -41,7 +43,7 @@ describe.each([['/', en], ['/zh/', zh]] as const)('%s sections', (path, s) => {
   });
   it('each service card shows its own photo, with its own alt text', () => {
     const imgs = doc.querySelectorAll('#services li img');
-    expect(imgs.map((i) => i.getAttribute('alt'))).toEqual(SERVICES.map((k) => s[`photo.${k}.alt` as keyof typeof s]));
+    expect(imgs.map((i) => i.getAttribute('alt'))).toEqual(SERVICE_PHOTOS.map((k) => s[`photo.${k}.alt` as keyof typeof s]));
   });
   it('the hero photo is eager and high priority', () => {
     const img = doc.querySelector('#top img')!;
