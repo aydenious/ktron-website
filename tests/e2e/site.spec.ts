@@ -38,9 +38,20 @@ for (const home of HOMES) {
       test(`the service cards fill every row at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(home);
-        const tops = await page.locator('#services li').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-        const perRow = [...new Set(tops)].map((top) => tops.filter((t) => t === top).length);
-        expect(new Set(perRow).size, `cards per row: ${perRow.join(', ')}`).toBe(1);
+        // Every row runs from the list's left edge to its right edge: no card sits alone in a part-empty row.
+        const rows = await page.locator('#services ul').evaluate((ul) => {
+          const box = ul.getBoundingClientRect();
+          const cards = [...ul.children].map((e) => e.getBoundingClientRect());
+          return [...new Set(cards.map((c) => Math.round(c.top)))].map((top) => {
+            const row = cards.filter((c) => Math.round(c.top) === top);
+            return { left: Math.round(Math.min(...row.map((c) => c.left)) - box.left), right: Math.round(box.right - Math.max(...row.map((c) => c.right))) };
+          });
+        });
+        expect(rows.length).toBeGreaterThan(0);
+        for (const row of rows) expect(row, JSON.stringify(rows)).toEqual({ left: 0, right: 0 });
+        // A card's photos sit side by side, never stacked.
+        const photoRows = await page.locator('#services li').evaluateAll((els) => els.map((li) => new Set([...li.querySelectorAll('img')].map((i) => Math.round(i.getBoundingClientRect().top))).size));
+        expect(photoRows).toEqual(photoRows.map(() => 1));
       });
     }
 

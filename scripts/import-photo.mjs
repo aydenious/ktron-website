@@ -4,7 +4,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
-const IDS = ['hero', 'trimming', 'deflashing', 'inspection', 'sorting', 'quality'];
+const IDS = ['hero', 'trimming', 'deflashing', 'inspection', 'sorting', 'soldering', 'pcb', 'quality'];
 const [id, file, source, author, licence] = process.argv.slice(2);
 if (!IDS.includes(id) || !file || !source || !author || !licence) {
   console.error('usage: import-photo.mjs <id> <file> <source-url> <author> <licence>');
