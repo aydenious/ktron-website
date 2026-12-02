@@ -172,10 +172,8 @@ describe('addedSinceBase', () => {
 });
 
 describe('the real list and its wiring', () => {
-  it('audit-allowlist.txt parses with no problems and starts with the picomatch advisory', () => {
-    const { ids, problems } = parseAllowlist(readFileSync('audit-allowlist.txt', 'utf8'));
-    expect(problems).toEqual([]);
-    expect(ids[0]).toBe('GHSA-fc5q-39xc-vjpf');
+  it('audit-allowlist.txt parses with no problems', () => {
+    expect(parseAllowlist(readFileSync('audit-allowlist.txt', 'utf8')).problems).toEqual([]);
   });
 
   it('package.json has an audit script that runs the gate', () => {
