@@ -49,9 +49,13 @@ for (const home of HOMES) {
         });
         expect(rows.length).toBeGreaterThan(0);
         for (const row of rows) expect(row, JSON.stringify(rows)).toEqual({ left: 0, right: 0 });
-        // A card's photos sit side by side, never stacked.
-        const photoRows = await page.locator('#services li').evaluateAll((els) => els.map((li) => new Set([...li.querySelectorAll('img')].map((i) => Math.round(i.getBoundingClientRect().top))).size));
-        expect(photoRows).toEqual(photoRows.map(() => 1));
+      });
+      test(`the hero's two photos sit side by side at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(home);
+        const heroTops = await page.locator('#top img').evaluateAll((els) => els.map((i) => Math.round(i.getBoundingClientRect().top)));
+        expect(heroTops).toHaveLength(2);
+        expect(new Set(heroTops).size).toBe(1);
       });
     }
 

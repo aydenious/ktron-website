@@ -4,31 +4,26 @@ import { photos, positionOf, widthsFor, type PhotoId } from '../assets/photos';
 import { t, type Key, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-/** A card with two photos spans the whole row and shows them side by side. */
-const cards: [PhotoId[], Key, Key][] = [
-  [['trimming'], 'services.trimming.name', 'services.trimming.text'],
-  [['deflashing'], 'services.deflashing.name', 'services.deflashing.text'],
-  [['inspection'], 'services.inspection.name', 'services.inspection.text'],
-  [['sorting'], 'services.sorting.name', 'services.sorting.text'],
-  [['soldering', 'pcb'], 'services.soldering.name', 'services.soldering.text'],
+const cards: [PhotoId, Key, Key][] = [
+  ['trimming', 'services.trimming.name', 'services.trimming.text'],
+  ['deflashing', 'services.deflashing.name', 'services.deflashing.text'],
+  ['inspection', 'services.inspection.name', 'services.inspection.text'],
+  ['sorting', 'services.sorting.name', 'services.sorting.text'],
+  ['soldering', 'services.soldering.name', 'services.soldering.text'],
 ];
-// A one-photo card is half the row from 600 px (the whole row below); a two-photo card's photos are always half.
-const SIZES = { 1: '(min-width: 1120px) 532px, (min-width: 600px) 50vw, 100vw', 2: '(min-width: 1120px) 532px, 50vw' };
 ---
 <section id="services" class="services" aria-labelledby="services-title">
   <div class="wrap">
     <h2 id="services-title">{t(lang, 'services.title')}</h2>
     <ul role="list">
-      {cards.map(([ids, name, text]) => (
-        <li class:list={{ wide: ids.length > 1 }}>
-          <div class="photos">
-            {ids.map((id) => (
-              <Picture src={photos[id]} alt={t(lang, `photo.${id}.alt` as Key)} formats={['avif', 'webp']}
-                widths={widthsFor(photos[id], [400, 800])} sizes={SIZES[ids.length as 1 | 2]} loading="lazy" style={`object-position: ${positionOf(id)}`} />
-            ))}
+      {cards.map(([id, name, text]) => (
+        <li>
+          <Picture src={photos[id]} alt={t(lang, `photo.${id}.alt` as Key)} formats={['avif', 'webp']}
+            widths={widthsFor(photos[id], [400, 800])} sizes="(min-width: 1120px) 532px, (min-width: 600px) 50vw, 100vw" loading="lazy" style={`object-position: ${positionOf(id)}`} />
+          <div class="text">
+            <h3>{t(lang, name)}</h3>
+            <p>{t(lang, text)}</p>
           </div>
-          <h3>{t(lang, name)}</h3>
-          <p>{t(lang, text)}</p>
         </li>
       ))}
     </ul>
@@ -38,16 +33,15 @@ const SIZES = { 1: '(min-width: 1120px) 532px, (min-width: 600px) 50vw, 100vw', 
   .services { padding: 64px 0; background: var(--white); }
   ul { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 24px; }
   li { background: var(--paper); border-radius: var(--radius); overflow: hidden; }
-  .photos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   /* One crop for every photo, whatever its shape. */
   li :global(img) { display: block; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; height: auto; }
   h3, p { margin-inline: 18px; }
   h3 { margin-top: 16px; }
   p { margin-bottom: 20px; }
-  /* Two columns from tablet up: four cards fill two rows and the two-photo card fills the third
-     (tests/e2e/site.spec.ts, every row full). */
+  /* Two columns from tablet up. With an odd number of cards the last spans the row, photo beside its text,
+     so no card sits alone in a half-empty row (tests/e2e/site.spec.ts, every row full). */
   @media (min-width: 600px) {
     ul { grid-template-columns: 1fr 1fr; }
-    .wide { grid-column: 1 / -1; }
+    li:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: center; }
   }
 </style>

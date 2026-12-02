@@ -5,8 +5,8 @@ import { page } from './dist';
 
 const ORDER = ['top', 'why', 'services', 'how', 'traceability', 'numbers', 'quality', 'area', 'faq', 'contact'];
 const SERVICES = ['trimming', 'deflashing', 'inspection', 'sorting', 'soldering'] as const;
-/** The photos on the service cards, in order: soldering shows two. */
-const SERVICE_PHOTOS = ['trimming', 'deflashing', 'inspection', 'sorting', 'soldering', 'pcb'] as const;
+/** The hero shows the molded parts and the circuit board, so it is not read as parts work only. */
+const HERO_PHOTOS = ['hero', 'pcb'] as const;
 
 describe.each([['/', en], ['/zh/', zh]] as const)('%s sections', (path, s) => {
   const doc = page(path);
@@ -19,7 +19,7 @@ describe.each([['/', en], ['/zh/', zh]] as const)('%s sections', (path, s) => {
   });
   it('five service cards with their names', () => {
     expect(text('#services h3')).toEqual(SERVICES.map((k) => s[`services.${k}.name`]));
-    expect(doc.querySelectorAll('#services img')).toHaveLength(SERVICE_PHOTOS.length);
+    expect(doc.querySelectorAll('#services img')).toHaveLength(SERVICES.length);
   });
   it('every image has alt text in this language, width and height', () => {
     const alts = Object.entries(s).filter(([k]) => /^photo\..+\.alt$/.test(k)).map(([, v]) => v);
@@ -31,9 +31,9 @@ describe.each([['/', en], ['/zh/', zh]] as const)('%s sections', (path, s) => {
       expect(Number(img.getAttribute('height'))).toBeGreaterThan(0);
     }
   });
-  it('only the hero photo loads eagerly', () => {
+  it('only the hero photos load eagerly', () => {
     const eager = doc.querySelectorAll('main img').filter((i) => i.getAttribute('loading') !== 'lazy');
-    expect(eager.map((i) => i.getAttribute('alt'))).toEqual([s['photo.hero.alt']]);
+    expect(eager.map((i) => i.getAttribute('alt'))).toEqual(HERO_PHOTOS.map((k) => s[`photo.${k}.alt`]));
   });
   it('five numbers, four questions, eight places, directions', () => {
     expect(doc.querySelectorAll('#numbers li')).toHaveLength(5);
@@ -43,12 +43,12 @@ describe.each([['/', en], ['/zh/', zh]] as const)('%s sections', (path, s) => {
   });
   it('each service card shows its own photo, with its own alt text', () => {
     const imgs = doc.querySelectorAll('#services li img');
-    expect(imgs.map((i) => i.getAttribute('alt'))).toEqual(SERVICE_PHOTOS.map((k) => s[`photo.${k}.alt` as keyof typeof s]));
+    expect(imgs.map((i) => i.getAttribute('alt'))).toEqual(SERVICES.map((k) => s[`photo.${k}.alt` as keyof typeof s]));
   });
-  it('the hero photo is eager and high priority', () => {
-    const img = doc.querySelector('#top img')!;
-    expect(img.getAttribute('loading')).toBe('eager');
-    expect(img.getAttribute('fetchpriority')).toBe('high');
+  it('the first hero photo alone is high priority', () => {
+    const imgs = doc.querySelectorAll('#top img');
+    expect(imgs.map((i) => i.getAttribute('loading'))).toEqual(['eager', 'eager']);
+    expect(imgs.map((i) => i.getAttribute('fetchpriority'))).toEqual(['high', 'auto']);
   });
   it('every section is named by its heading (aria-labelledby points at an h1 or h2 inside it)', () => {
     for (const section of doc.querySelectorAll('main > section[id]')) {
