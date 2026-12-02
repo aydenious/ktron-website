@@ -1,10 +1,12 @@
 ---
 import { Picture } from 'astro:assets';
 import WhatsAppButton from './WhatsAppButton.astro';
-import { photos, widthsFor } from '../assets/photos';
-import { t, type Lang } from '../i18n';
+import { photos, widthsFor, type PhotoId } from '../assets/photos';
+import { t, type Key, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+/** Molded parts and a circuit board: the finishing work and the soldering, side by side. */
+const HERO_PHOTOS: PhotoId[] = ['hero', 'pcb'];
 ---
 <section id="top" class="hero on-dark" aria-labelledby="hero-title">
   <div class="wrap grid">
@@ -16,9 +18,13 @@ const { lang } = Astro.props;
         <a class="how" href="#how">{t(lang, 'hero.how')}</a>
       </div>
     </div>
-    <Picture src={photos.hero} alt={t(lang, 'photo.hero.alt')} formats={['avif', 'webp']}
-      widths={widthsFor(photos.hero, [480, 800, 1200])} sizes="(min-width: 960px) 50vw, 100vw"
-      loading="eager" fetchpriority="high" class="photo" />
+    <div class="photos">
+      {HERO_PHOTOS.map((id, i) => (
+        <Picture src={photos[id]} alt={t(lang, `photo.${id}.alt` as Key)} formats={['avif', 'webp']}
+          widths={widthsFor(photos[id], [400, 800])} sizes="(min-width: 960px) 25vw, 50vw"
+          loading="eager" fetchpriority={i === 0 ? 'high' : 'auto'} class="photo" />
+      ))}
+    </div>
   </div>
 </section>
 <style>
@@ -28,6 +34,7 @@ const { lang } = Astro.props;
   .sub { font-size: 1.15rem; color: var(--gold-soft); margin: 0 0 28px; }
   .ctas { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
   .how { color: var(--white); font-weight: 700; min-height: 48px; display: inline-flex; align-items: center; }
-  .photo { border-radius: var(--radius); width: 100%; height: auto; }
+  .photos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .photo { display: block; border-radius: var(--radius); width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
   @media (min-width: 960px) { .grid { grid-template-columns: 1.1fr 1fr; } .hero { padding: 72px 0; } }
 </style>
