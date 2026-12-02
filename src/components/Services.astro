@@ -38,7 +38,7 @@ const SIZES = { 1: '(min-width: 1120px) 532px, (min-width: 600px) 50vw, 100vw', 
   .services { padding: 64px 0; background: var(--white); }
   ul { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 24px; }
   li { background: var(--paper); border-radius: var(--radius); overflow: hidden; }
-  .photos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .photos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   /* One crop for every photo, whatever its shape. */
   li :global(img) { display: block; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; height: auto; }
   h3, p { margin-inline: 18px; }
