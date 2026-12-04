@@ -20,4 +20,11 @@ describe('security (no third-party code, no inline handlers)', () => {
       'Permissions-Policy: camera=(), microphone=(), geolocation=()', 'X-Frame-Options: DENY',
       'Cache-Control: public, max-age=31536000, immutable']) expect(h).toContain(line);
   });
+  it('every non-ASCII .txt file is served with charset=utf-8', () => {
+    const h = readFileSync('dist/_headers', 'utf8');
+    const txt = (readdirSync('dist', { recursive: true }) as string[]).filter((f) => f.endsWith('.txt'));
+    for (const f of txt.filter((f) => /[^\x00-\x7f]/.test(readFileSync(`dist/${f}`, 'utf8')))) {
+      expect(h, f).toContain(`/${f}\n  Content-Type: text/plain; charset=utf-8`);
+    }
+  });
 });
