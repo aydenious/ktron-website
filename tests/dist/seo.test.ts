@@ -1,9 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ADDRESS, CONTACT } from '../../src/site';
+import { ADDRESS, COMPANY, CONTACT, PROFILES, SERVICE_IDS } from '../../src/site';
 import en from '../../src/i18n/en.json';
 import zh from '../../src/i18n/zh.json';
 import { page } from './dist';
+
+interface Business {
+  '@id': string; legalName: string; identifier: string; telephone: string; sameAs?: string[]; knowsAbout: string[];
+  areaServed: unknown[]; address: { streetAddress: string; postalCode: string; addressLocality: string; addressRegion: string };
+}
+interface Faq { mainEntity: { name: string; acceptedAnswer: { text: string } }[] }
+type GraphNode = { '@type': string } & Partial<Business & Faq>;
 
 const PAGES = [
   { path: '/', lang: 'en', s: en, canonical: 'https://ktron.my/' },
@@ -31,23 +38,50 @@ describe.each(PAGES)('$path search data', ({ path, lang, s, canonical }) => {
     expect(attr('link[rel=icon][type="image/svg+xml"]', 'href')).toBe('/favicon.svg');
     expect(attr('link[rel=apple-touch-icon]', 'href')).toBe('/apple-touch-icon.png');
   });
+  const ldScripts = doc.querySelectorAll('script[type="application/ld+json"]');
+  const graph = (): GraphNode[] => JSON.parse(ldScripts[0].text)['@graph'];
+  const node = <T extends 'LocalBusiness' | 'FAQPage'>(type: T) =>
+    graph().find((n) => n['@type'] === type) as unknown as (T extends 'FAQPage' ? Faq : Business);
+  it('one JSON-LD script, holding one @graph', () => {
+    expect(ldScripts).toHaveLength(1);
+    expect(JSON.parse(ldScripts[0].text)['@context']).toBe('https://schema.org');
+    expect(graph().map((n) => n['@type']).sort()).toEqual(['FAQPage', 'LocalBusiness']);
+  });
   it('LocalBusiness data', () => {
-    const ld = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.text);
-    expect(ld['@type']).toBe('LocalBusiness');
+    const ld = node('LocalBusiness');
+    expect(ld['@id']).toBe('https://ktron.my/#business');
     expect(ld.legalName).toBe('Ktron Engineering Enterprise');
     expect(ld.identifier).toBe('JM0870519-U');
     expect(ld.telephone).toBe('+60105454173');
     expect(ld.address.postalCode).toBe('81300');
     expect(ld.areaServed).toHaveLength(8);
+    expect(ld.knowsAbout).toHaveLength(5);
+    expect(ld.knowsAbout).toEqual(SERVICE_IDS.map((id) => s[`services.${id}.name`]));
+  });
+  it('sameAs is the profile list, and absent while the list is empty', () => {
+    const ld = node('LocalBusiness');
+    if (PROFILES.length) expect(ld.sameAs).toEqual(PROFILES);
+    else expect('sameAs' in ld).toBe(false);
+  });
+  it('no offers, prices, ratings, reviews or hours anywhere in the graph', () => {
     const keys = (v: unknown): string[] =>
       Array.isArray(v) ? v.flatMap(keys) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...keys(x)]) : [];
-    const FORBIDDEN_KEYS = ['openingHours', 'priceRange', 'aggregateRating', 'review', 'offers', 'makesOffer', 'hasOfferCatalog'];
-    expect(keys(ld).filter((k) => FORBIDDEN_KEYS.includes(k))).toEqual([]);
+    const FORBIDDEN_KEYS = ['openingHours', 'openingHoursSpecification', 'priceRange', 'aggregateRating', 'review', 'offers', 'makesOffer', 'hasOfferCatalog'];
+    expect(keys(graph()).filter((k) => FORBIDDEN_KEYS.includes(k))).toEqual([]);
   });
   it('the JSON-LD address is the contact address', () => {
-    const a = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.text).address;
+    const a = node('LocalBusiness').address;
     expect(`${a.streetAddress}, ${a.postalCode} ${a.addressLocality}, ${a.addressRegion}`).toBe(CONTACT.address);
     expect(a.streetAddress).toBe(ADDRESS.street);
+  });
+  it('the FAQPage is the visible FAQ: same questions and answers, same order', () => {
+    const visible = doc.querySelectorAll('#faq details').map((d) => ({
+      q: d.querySelector('summary')!.text,
+      a: d.querySelector('p')!.text,
+    }));
+    const data = node('FAQPage').mainEntity.map((m) => ({ q: m.name, a: m.acceptedAnswer.text }));
+    expect(visible).toHaveLength(8);
+    expect(data).toEqual(visible);
   });
 });
 
@@ -65,5 +99,22 @@ describe('site files', () => {
   });
   it('robots.txt points to the sitemap', () => {
     expect(readFileSync('dist/robots.txt', 'utf8')).toContain('Sitemap: https://ktron.my/sitemap-index.xml');
+  });
+  describe('llms.txt', () => {
+    const txt = () => readFileSync('dist/llms.txt', 'utf8');
+    it('exists and holds the contact details and every service', () => {
+      const t = txt();
+      for (const v of [CONTACT.whatsapp, CONTACT.phoneShown, CONTACT.email, CONTACT.address, COMPANY.line]) expect(t).toContain(v);
+      for (const id of SERVICE_IDS) expect(t).toContain(en[`services.${id}.name`]);
+    });
+    it('links the two home pages and no other URL', () => {
+      const urls = new Set(txt().match(/https?:\/\/[^\s)]+/g));
+      expect([...urls].sort()).toEqual(['https://ktron.my/', 'https://ktron.my/zh/', CONTACT.whatsapp].sort());
+    });
+    it('holds no number the owner has not stated', () => {
+      const own = [CONTACT.phoneShown, CONTACT.address, COMPANY.reg, CONTACT.whatsapp];
+      const rest = own.reduce((t, v) => t.replaceAll(v, ''), txt());
+      expect(new Set(rest.match(/\d[\d–.,]*/g))).toEqual(new Set(['3', '10', '50', '2–3', '20–25', '2']));
+    });
   });
 });
