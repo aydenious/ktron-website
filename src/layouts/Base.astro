@@ -3,7 +3,7 @@ import '@fontsource-variable/manrope';
 import '../styles/global.css';
 import tokensCss from '../styles/tokens.css?raw';
 import { tokenValue } from '../styles/token';
-import { ADDRESS, AREA_NAMES_EN, COMPANY, CONTACT, PROFILES, SERVICE_IDS, SITE_URL } from '../site';
+import { ADDRESS, AREA_SERVED, COMPANY, CONTACT, PROFILES, SERVICE_IDS, SITE_URL } from '../site';
 import { LANGS, t, type Key, type Lang } from '../i18n';
 
 interface Props {
@@ -15,8 +15,11 @@ interface Props {
   localBusiness?: boolean;
   /** More schema.org nodes for the page's one @graph (the FAQPage on the home pages). Rendered only with `localBusiness`. */
   nodes?: Record<string, unknown>[];
+  /** This page's address in each language, for the hreflang pair. Home pages leave it out. */
+  alternates?: Record<Lang, string>;
 }
-const { lang, title, description, path, noindex = false, localBusiness = false, nodes = [] } = Astro.props;
+const { lang, title, description, path, noindex = false, localBusiness = false, nodes = [],
+  alternates = { en: LANGS.en.path, zh: LANGS.zh.path } } = Astro.props;
 const canonical = new URL(path, SITE_URL).href;
 const ogImage = new URL(`/og/${lang}.png`, SITE_URL).href;
 const business = {
@@ -26,7 +29,7 @@ const business = {
   legalName: COMPANY.name,
   identifier: COMPANY.reg,
   foundingDate: COMPANY.founded,
-  url: canonical,
+  url: new URL(LANGS[lang].path, SITE_URL).href, // the language's home page, so every page of a language carries the same node
   image: new URL('/icon-512.png', SITE_URL).href,
   telephone: CONTACT.phoneE164,
   email: CONTACT.email,
@@ -38,7 +41,7 @@ const business = {
     addressRegion: ADDRESS.region,
     addressCountry: 'MY',
   },
-  areaServed: AREA_NAMES_EN.map((name) => ({ '@type': 'Place', name })),
+  areaServed: AREA_SERVED,
   knowsAbout: SERVICE_IDS.map((id) => t(lang, `services.${id}.name` as Key)),
   ...(PROFILES.length ? { sameAs: [...PROFILES] } : {}),
 };
@@ -54,9 +57,9 @@ const ld = { '@context': 'https://schema.org', '@graph': [business, ...nodes] };
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonical} />}
-    {!noindex && <link rel="alternate" hreflang="en" href={new URL('/', SITE_URL).href} />}
-    {!noindex && <link rel="alternate" hreflang="zh-Hans" href={new URL('/zh/', SITE_URL).href} />}
-    {!noindex && <link rel="alternate" hreflang="x-default" href={new URL('/', SITE_URL).href} />}
+    {!noindex && <link rel="alternate" hreflang="en" href={new URL(alternates.en, SITE_URL).href} />}
+    {!noindex && <link rel="alternate" hreflang="zh-Hans" href={new URL(alternates.zh, SITE_URL).href} />}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, SITE_URL).href} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

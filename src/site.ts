@@ -32,10 +32,13 @@ export const AREA_KEYS = [
   'area.place.kulai', 'area.place.senai', 'area.place.sedenak', 'area.place.seelong',
   'area.place.skudai', 'area.place.jb', 'area.place.tebrau', 'area.place.pasirgudang',
 ] as const;
-export const AREA_NAMES_EN = ['Kulai', 'Senai', 'Sedenak', 'Seelong', 'Skudai', 'Johor Bahru', 'Tebrau', 'Pasir Gudang'];
+const AREA_NAMES_EN = ['Kulai', 'Senai', 'Sedenak', 'Seelong', 'Skudai', 'Johor Bahru', 'Tebrau', 'Pasir Gudang'];
+/** schema.org `areaServed` of the business and of every service page. */
+export const AREA_SERVED = AREA_NAMES_EN.map((name) => ({ '@type': 'Place', name }));
 
 /** The five services, in page order; each has `services.<id>.name` and `.text` strings and a photo of the same id. */
 export const SERVICE_IDS = ['trimming', 'deflashing', 'inspection', 'sorting', 'soldering'] as const;
+export type ServiceId = (typeof SERVICE_IDS)[number];
 
 /**
  * Profile pages for the business (schema.org `sameAs`). The owner adds the Google Business Profile and any other
