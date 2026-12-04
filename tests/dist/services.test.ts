@@ -2,13 +2,12 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SERVICE_FAQ, SERVICE_POINTS, servicePath } from '../../src/services';
 import { AREA_KEYS, SERVICE_IDS } from '../../src/site';
+import { METHODS } from '../helpers/facts';
 import { LANG_LIST, DICT, HOME_PAGES, priceWords, SERVICE_PAGES } from '../helpers/pages';
 import { page } from './dist';
 
 /** Parts the owner named; they may appear on a service page only inside the "parts such as" sentence. */
 const PART_NAMES = /o-rings?|seals?|caps?\b|lens holders?|connectors?|housings?|O 形圈|密封件|盖子|镜头支架|连接器|外壳/gi;
-/** How a job is done is not a fact the owner stated: no tool or method may appear. */
-const METHODS = /tweezers?|knife|blade|scissors?|cutters?|heat gun|镊子|美工刀|刀片|剪刀|热风/i;
 /** The numbers the facts hold, as they are written on the page (the Chinese 200万 is the 2 million). */
 const NUMBERS = new Set(['3', '10', '50', '2–3', '20–25', '2', '200']);
 
