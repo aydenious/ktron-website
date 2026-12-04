@@ -1,7 +1,7 @@
 import { t, type Key, type Lang } from './i18n';
 
 /** How many questions the FAQ has: `faq.1` to `faq.<FAQ_COUNT>` in every language file. */
-export const FAQ_COUNT = 8;
+export const FAQ_COUNT = 11;
 
 /** The questions and answers, in order: the visible FAQ and its FAQPage data both read this. */
 export const faqItems = (lang: Lang) =>

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { FAQ_COUNT } from '../../src/faq';
 import { ADDRESS, COMPANY, CONTACT, PROFILES, SERVICE_IDS } from '../../src/site';
 import en from '../../src/i18n/en.json';
 import zh from '../../src/i18n/zh.json';
@@ -80,7 +81,7 @@ describe.each(PAGES)('$path search data', ({ path, lang, s, canonical }) => {
       a: d.querySelector('p')!.text,
     }));
     const data = node('FAQPage').mainEntity.map((m) => ({ q: m.name, a: m.acceptedAnswer.text }));
-    expect(visible).toHaveLength(8);
+    expect(visible).toHaveLength(FAQ_COUNT);
     expect(data).toEqual(visible);
   });
 });

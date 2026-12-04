@@ -13,8 +13,10 @@ visible string is in `src/i18n/*.json`.
 - Ktron Engineering Enterprise (JM0870519-U), founded 2018, in Skudai, Johor.
 - Hand finishing of injection-molded plastic and rubber parts: trimming and rework (gates, runners, gate marks,
   burrs), deflashing (flash peeled off by hand), inspection under 3x and 10x microscopes (defects counted per
-  lot), sorting (good parts separated from rejects by eye), and hand soldering (components soldered and touched
-  up by hand).
+  lot), sorting (good parts separated from rejects by eye), and hand soldering (wires soldered to boards, and
+  rework, by hand).
+- Parts the copy may name: o-rings, seals, caps, lens holders, connectors, housings. Industries served: electronics
+  and electrical.
 - Daily collection and return within 50 km of Kulai (Kulai, Senai, Sedenak, Seelong, Skudai, Johor Bahru, Tebrau,
   Pasir Gudang); elsewhere nearby, ask on WhatsApp.
 - Back in 2–3 working days. Urgent lots or the customer's own schedule can be met.
@@ -23,9 +25,12 @@ visible string is in `src/i18n/*.json`.
   parts are counted, kept separate and returned with the lot. A returned lot is re-worked as a new pass of the
   same lot. Delivery orders and invoices are digital.
 - Billing is per piece handled, accepted and rejected alike.
+- There is a minimum order per lot, set to cover labour and transport costs. No number is given; never invent one.
+- A trial lot is available for new customers. The copy does not say free or paid.
+- KTRON will sign an NDA (non-disclosure agreement) on request.
 
-Facts the owner has not given yet stay off the site: minimum order, named part types or industries, sample or trial
-lots, confidentiality terms, opening hours. Each one goes in when the owner states it.
+Facts the owner has not given yet stay off the site: opening hours, and the minimum order's number. Each one goes in
+when the owner states it.
 
 ## PR A: structured data, FAQ, llms.txt
 
@@ -35,11 +40,14 @@ lots, confidentiality terms, opening hours. Each one goes in when the owner stat
     `sameAs` from `PROFILES` in `src/site.ts`. `PROFILES` is empty until the Google Business Profile and other
     profiles exist, and the key is omitted while the list is empty.
   - A `FAQPage` built from the same strings as the visible FAQ.
-- The FAQ grows from 4 to 8 questions, each answered only from the facts above:
+- The FAQ grows from 4 to 11 questions, each answered only from the facts above:
   - where we collect from;
   - what parts we work on;
   - how much we can take on;
-  - how to start.
+  - how to start;
+  - the minimum order;
+  - starting with a trial lot;
+  - signing an NDA.
 - `/llms.txt` is built from the English strings and `src/site.ts`, so it cannot drift from the page. It lists the
   pages too.
 - Guards:
