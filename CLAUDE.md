@@ -26,6 +26,7 @@ npm fails `npm ci` in CI.
 - Never name a customer anywhere: pages, alt text, file names, commits, PR text.
 - No real system screenshots, worker names or faces, prices, client logos or testimonials.
 - This repo is public: no secrets, no `.env` values, and no self-hosted CI runner (HARNESS section 9).
+- Structured data is one `@graph` script, built in `src/layouts/Base.astro`; no offers, prices, ratings, reviews or hours in it. The FAQPage reads the same strings as the visible FAQ (`src/faq.ts`). `/llms.txt` is built from `en.json` and `src/site.ts`: never type its copy twice (`tests/dist/seo.test.ts`).
 - A task that adds a file a rule here should name adds the rule in the same commit.
 - Merging is the owner's call. Merge with `gh pr merge <n> --squash --delete-branch --match-head-commit <sha>`
   only when no check is outside SUCCESS and the review verdict names that sha.

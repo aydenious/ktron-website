@@ -1,16 +1,11 @@
 ---
 import { Picture } from 'astro:assets';
 import { photos, positionOf, widthsFor, type PhotoId } from '../assets/photos';
+import { SERVICE_IDS } from '../site';
 import { t, type Key, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const cards: [PhotoId, Key, Key][] = [
-  ['trimming', 'services.trimming.name', 'services.trimming.text'],
-  ['deflashing', 'services.deflashing.name', 'services.deflashing.text'],
-  ['inspection', 'services.inspection.name', 'services.inspection.text'],
-  ['sorting', 'services.sorting.name', 'services.sorting.text'],
-  ['soldering', 'services.soldering.name', 'services.soldering.text'],
-];
+const cards = SERVICE_IDS.map((id) => [id, `services.${id}.name`, `services.${id}.text`] as [PhotoId, Key, Key]);
 ---
 <section id="services" class="services" aria-labelledby="services-title">
   <div class="wrap">

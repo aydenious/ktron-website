@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../../src/i18n/en.json';
 import zh from '../../src/i18n/zh.json';
+import { FAQ_COUNT } from '../../src/faq';
 import { page } from './dist';
 
 const ORDER = ['top', 'why', 'services', 'how', 'traceability', 'numbers', 'quality', 'area', 'faq', 'contact'];
@@ -35,9 +36,9 @@ describe.each([['/', en], ['/zh/', zh]] as const)('%s sections', (path, s) => {
     const eager = doc.querySelectorAll('main img').filter((i) => i.getAttribute('loading') !== 'lazy');
     expect(eager.map((i) => i.getAttribute('alt'))).toEqual(HERO_PHOTOS.map((k) => s[`photo.${k}.alt`]));
   });
-  it('five numbers, four questions, eight places, directions', () => {
+  it('five numbers, the FAQ questions, eight places, directions', () => {
     expect(doc.querySelectorAll('#numbers li')).toHaveLength(5);
-    expect(text('#faq summary')).toEqual([1, 2, 3, 4].map((n) => s[`faq.${n}.q` as keyof typeof s]));
+    expect(text('#faq summary')).toEqual(Array.from({ length: FAQ_COUNT }, (_, i) => i + 1).map((n) => s[`faq.${n}.q` as keyof typeof s]));
     expect(doc.querySelectorAll('#area li')).toHaveLength(8);
     expect(doc.querySelector('#area a[href^="https://www.google.com/maps/"]')?.text.trim()).toBe(s['area.directions']);
   });

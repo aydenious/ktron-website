@@ -13,11 +13,12 @@ import ServiceArea from './ServiceArea.astro';
 import Faq from './Faq.astro';
 import Contact from './Contact.astro';
 import FloatingWhatsApp from './FloatingWhatsApp.astro';
+import { faqPage } from '../faq';
 import { LANGS, t, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
-<Base lang={lang} title={t(lang, 'meta.title')} description={t(lang, 'meta.description')} path={LANGS[lang].path} localBusiness>
+<Base lang={lang} title={t(lang, 'meta.title')} description={t(lang, 'meta.description')} path={LANGS[lang].path} localBusiness nodes={[faqPage(lang)]}>
   <Header lang={lang} />
   <main id="main">
     <Hero lang={lang} />

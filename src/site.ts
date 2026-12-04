@@ -33,3 +33,12 @@ export const AREA_KEYS = [
   'area.place.skudai', 'area.place.jb', 'area.place.tebrau', 'area.place.pasirgudang',
 ] as const;
 export const AREA_NAMES_EN = ['Kulai', 'Senai', 'Sedenak', 'Seelong', 'Skudai', 'Johor Bahru', 'Tebrau', 'Pasir Gudang'];
+
+/** The five services, in page order; each has `services.<id>.name` and `.text` strings and a photo of the same id. */
+export const SERVICE_IDS = ['trimming', 'deflashing', 'inspection', 'sorting', 'soldering'] as const;
+
+/**
+ * Profile pages for the business (schema.org `sameAs`). The owner adds the Google Business Profile and any other
+ * profile URLs here; `sameAs` is left out of the page data while the list is empty.
+ */
+export const PROFILES: readonly string[] = [];

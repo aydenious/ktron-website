@@ -17,3 +17,9 @@ describe('the built pages claim no magnification but 3x and 10x', () => {
     expect(magnificationHits([doc.text, ...attrs].join('\n')), page).toEqual([]);
   });
 });
+
+describe('the plain-text file claims no magnification but 3x and 10x', () => {
+  it('llms.txt', () => {
+    expect(magnificationHits(readFileSync('dist/llms.txt', 'utf8'))).toEqual([]);
+  });
+});

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../../src/i18n/en.json';
 import zh from '../../src/i18n/zh.json';
+import { FAQ_COUNT } from '../../src/faq';
 
 // Values that are the same in both languages on purpose (numbers, the company name).
 const SAME_OK = new Set(['footer.rights', 'numbers.since.value', 'numbers.turnaround.value']);
@@ -8,6 +9,17 @@ const SAME_OK = new Set(['footer.rights', 'numbers.since.value', 'numbers.turnar
 describe('i18n strings (gate 2)', () => {
   it('English and Chinese have the same keys', () => {
     expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
+  });
+  it('the FAQ has FAQ_COUNT questions, each with an answer, and no others', () => {
+    const faq = (d: Record<string, string>) => Object.keys(d).filter((k) => /^faq\.\d+\./.test(k)).sort();
+    const want = Array.from({ length: FAQ_COUNT }, (_, i) => [`faq.${i + 1}.a`, `faq.${i + 1}.q`]).flat().sort();
+    expect(faq(en)).toEqual(want);
+    expect(faq(zh)).toEqual(want);
+  });
+  it.each([['en', en], ['zh', zh]] as const)('%s: faq.5.a names every service area', (_, d) => {
+    const places = Object.keys(d).filter((k) => k.startsWith('area.place.')).map((k) => d[k as keyof typeof d]);
+    expect(places).toHaveLength(8);
+    expect(places.filter((p) => !d['faq.5.a'].includes(p))).toEqual([]);
   });
   it('no value is empty', () => {
     for (const [k, v] of [...Object.entries(en), ...Object.entries(zh)]) expect(v.trim(), k).not.toBe('');
