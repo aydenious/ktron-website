@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ALL_PAGES } from '../helpers/pages';
 import { distFiles, page } from './dist';
 
 const pages = distFiles().filter((f) => f.endsWith('.html')).map((f) => `/${f.replaceAll('\\', '/')}`);
@@ -10,7 +11,8 @@ const toFile = (url: string) => {
 
 describe('links, anchors, images (every page in dist)', () => {
   it('finds the pages', () => {
-    expect(pages).toEqual(expect.arrayContaining(['/index.html', '/zh/index.html', '/404.html']));
+    const built = ALL_PAGES.map((p) => `${p.path}index.html`);
+    expect(pages).toEqual(expect.arrayContaining(['/404.html', ...built]));
   });
   describe.each(pages)('%s', (path) => {
     const doc = page(path);
@@ -22,6 +24,14 @@ describe('links, anchors, images (every page in dist)', () => {
       for (const a of doc.querySelectorAll('a[href^="#"]')) {
         const id = a.getAttribute('href')!.slice(1);
         expect(doc.getElementById(id), `#${id}`).not.toBeNull();
+      }
+    });
+    it('every link to a section, here or on another page, lands on an id that page has', () => {
+      for (const a of doc.querySelectorAll('a[href]')) {
+        const [target, id] = a.getAttribute('href')!.split('#');
+        if (!id || !target.startsWith('/') || target.startsWith('//')) continue; // /path#id or /#id; a bare #id is the check above
+        expect(existsSync(toFile(target)), target).toBe(true);
+        expect(page(target).getElementById(id), `${target}#${id}`).not.toBeNull();
       }
     });
     it('every local link, image and script exists in dist', () => {

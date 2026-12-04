@@ -1,17 +1,24 @@
 ---
 import Logo from './Logo.astro';
-import { COMPANY } from '../site';
-import { LANGS, otherLang, t, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+import { COMPANY, SERVICE_IDS } from '../site';
+import { servicePath } from '../services';
+import { LANGS, otherLang, t, type Key, type Lang } from '../i18n';
+/** `twin`: on a service page, the same page in the other language. */
+interface Props { lang: Lang; twin?: string }
+const { lang, twin } = Astro.props;
 const other = otherLang(lang);
 ---
 <footer class="site-footer on-dark">
   <div class="wrap cols">
     <div class="logo"><Logo variant="white" /></div>
     <p>{COMPANY.line}</p>
+    <nav aria-label={t(lang, 'nav.services')}>
+      <ul class="links" role="list">
+        {SERVICE_IDS.map((id) => <li><a href={servicePath(lang, id)}>{t(lang, `services.${id}.name` as Key)}</a></li>)}
+      </ul>
+    </nav>
     <p class="links">
-      <a href={LANGS[other].path} hreflang={LANGS[other].htmlLang} lang={LANGS[other].htmlLang} data-keep-hash>{t(lang, 'lang.other')}</a>
+      <a href={twin ?? LANGS[other].path} hreflang={LANGS[other].htmlLang} lang={LANGS[other].htmlLang} data-keep-hash={twin === undefined ? '' : undefined}>{t(lang, 'lang.other')}</a>
       <span aria-hidden="true">·</span>
       <a href="https://github.com/aydenious/ktron-website/blob/main/CREDITS.md">{t(lang, 'footer.credits')}</a>
     </p>
@@ -26,5 +33,6 @@ const other = otherLang(lang);
   p { margin: 0; }
   /* Tap targets are at least 44 px tall (WCAG 2.5.8). */
   .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
-  .links a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  ul.links { list-style: none; padding: 0; margin: 0; gap: 0 20px; }
+  .links a { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; min-inline-size: 44px; }
 </style>

@@ -53,6 +53,10 @@ describe('i18n strings (gate 2)', () => {
     expect(zh['faq.3.q']).toBe('如果我们把批次退回给贵公司呢？');
     expect(zh['trace.mock.control']).toBe('控制编号');
     expect(zh['nav.trace']).toBe('批次追溯');
+    // Owner's choices, 2026-12-04: 导线 for wires, 最低单量 for the minimum order, and the soldering line as written.
+    expect(zh['services.soldering.text']).toBe('人工焊接导线到电路板及返工。');
+    expect(zh['faq.9.q']).toContain('最低单量');
+    expect(zh['faq.9.a']).toContain('最低单量');
     // Retired terms: one word per idea across the whole page.
     const RETIRED = ['手工具', '控制号'];
     const hits = Object.entries(zh).filter(([, v]) => RETIRED.some((t) => v.includes(t))).map(([k]) => k);

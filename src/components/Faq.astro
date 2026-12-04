@@ -1,9 +1,10 @@
 ---
 import { faqItems } from '../faq';
 import { t, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const items = faqItems(lang);
+/** `numbers`: the questions to show (a service page's own); all of them when left out. */
+interface Props { lang: Lang; numbers?: readonly number[] }
+const { lang, numbers } = Astro.props;
+const items = faqItems(lang, numbers);
 ---
 <section id="faq" class="faq" aria-labelledby="faq-title">
   <div class="wrap">

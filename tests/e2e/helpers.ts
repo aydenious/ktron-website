@@ -53,3 +53,35 @@ export const dot = (page: Page, n: number) => stage(page).locator(`button[data-d
 export const nudge = (page: Page, dy: number) => page.evaluate((d) => window.scrollBy({ top: d, behavior: 'instant' }), dy);
 /** Plays `seconds` of the page's own time at once (page.clock must have been installed before the page loaded). */
 export const fast = (page: Page, seconds: number) => page.clock.runFor(seconds * 1000);
+
+/** Elements whose right edge passes the viewport, outside any box that scrolls or clips sideways. */
+export const overflowing = (page: Page) => page.evaluate(() => {
+  const w = document.documentElement.clientWidth;
+  const clipped = (el: Element | null): boolean => {
+    for (let p = el?.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(p).overflowX)) return true;
+    }
+    return false;
+  };
+  return [...document.querySelectorAll('body *')]
+    .filter((el) => el.getBoundingClientRect().right > w + 0.5 && !clipped(el) && getComputedStyle(el).position !== 'fixed')
+    .map((el) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 80));
+});
+
+/**
+ * Every visible link, button and summary smaller than `size` px: 44 by 44 on a touch screen (the repo's rule, WCAG 2.5.5),
+ * 24 by 24 (WCAG 2.5.8 AA) with a mouse. The skip link is parked off-screen until a keyboard user focuses it, so it is not a tap target.
+ */
+export const smallTargets = (page: Page, size: number) => page.evaluate((min) => {
+  const out: string[] = [];
+  for (const el of document.querySelectorAll('a[href], button, summary')) {
+    if (!el.checkVisibility() || el.matches('a.skip')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    // An inline link inside a paragraph wraps with the text: only its height is fixed.
+    const inlineInParagraph = el.tagName === 'A' && el.closest('p') !== null;
+    const label = `${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 24)}" ${Math.round(r.width)}x${Math.round(r.height)}`;
+    if (r.height < min || (!inlineInParagraph && r.width < min)) out.push(label);
+  }
+  return out;
+}, size);

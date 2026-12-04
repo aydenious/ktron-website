@@ -1,11 +1,12 @@
 ---
 import { Picture } from 'astro:assets';
-import { photos, positionOf, widthsFor, type PhotoId } from '../assets/photos';
-import { SERVICE_IDS } from '../site';
+import { photos, positionOf, widthsFor } from '../assets/photos';
+import { SERVICE_IDS, type ServiceId } from '../site';
+import { servicePath } from '../services';
 import { t, type Key, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const cards = SERVICE_IDS.map((id) => [id, `services.${id}.name`, `services.${id}.text`] as [PhotoId, Key, Key]);
+const cards = SERVICE_IDS.map((id) => [id, `services.${id}.name`, `services.${id}.text`] as [ServiceId, Key, Key]);
 ---
 <section id="services" class="services" aria-labelledby="services-title">
   <div class="wrap">
@@ -16,7 +17,7 @@ const cards = SERVICE_IDS.map((id) => [id, `services.${id}.name`, `services.${id
           <Picture src={photos[id]} alt={t(lang, `photo.${id}.alt` as Key)} formats={['avif', 'webp']}
             widths={widthsFor(photos[id], [400, 800])} sizes="(min-width: 1120px) 532px, (min-width: 600px) 50vw, 100vw" loading="lazy" style={`object-position: ${positionOf(id)}`} />
           <div class="text">
-            <h3>{t(lang, name)}</h3>
+            <h3><a href={servicePath(lang, id)}>{t(lang, name)}</a></h3>
             <p>{t(lang, text)}</p>
           </div>
         </li>
@@ -27,11 +28,15 @@ const cards = SERVICE_IDS.map((id) => [id, `services.${id}.name`, `services.${id
 <style>
   .services { padding: 64px 0; background: var(--white); }
   ul { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 24px; }
-  li { background: var(--paper); border-radius: var(--radius); overflow: hidden; }
+  li { position: relative; background: var(--paper); border-radius: var(--radius); overflow: hidden; }
   /* One crop for every photo, whatever its shape. */
   li :global(img) { display: block; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; height: auto; }
   h3, p { margin-inline: 18px; }
   h3 { margin-top: 16px; }
+  /* The title is the link and its box stretches over the whole card: the card is the tap target, 44 px tall at least. */
+  h3 a { display: flex; align-items: center; min-height: 44px; color: var(--navy); text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  @media (hover: hover) { h3 a:hover { text-decoration: underline; } }
   p { margin-bottom: 20px; }
   /* Two columns from tablet up. With an odd number of cards the last spans the row, photo beside its text,
      so no card sits alone in a half-empty row (tests/e2e/site.spec.ts, every row full). */

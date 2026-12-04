@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { AREA_KEYS, COMPANY, CONTACT, SERVICE_IDS, SITE_URL } from '../site';
+import { servicePath } from '../services';
 import { LANGS, t, type Key } from '../i18n';
 
 const en = (key: Key) => t('en', key);
@@ -57,6 +58,7 @@ export const GET: APIRoute = () => {
     '',
     `- [English](${new URL(LANGS.en.path, SITE_URL).href})`,
     `- [${en('lang.other')}](${new URL(LANGS.zh.path, SITE_URL).href})`,
+    ...SERVICE_IDS.map((id) => `- [${en(`services.${id}.name` as Key)}](${new URL(servicePath('en', id), SITE_URL).href})`),
     '',
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
