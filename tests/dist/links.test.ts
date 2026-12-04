@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ALL_PAGES } from '../helpers/pages';
 import { distFiles, page } from './dist';
 
 const pages = distFiles().filter((f) => f.endsWith('.html')).map((f) => `/${f.replaceAll('\\', '/')}`);
@@ -10,7 +11,8 @@ const toFile = (url: string) => {
 
 describe('links, anchors, images (every page in dist)', () => {
   it('finds the pages', () => {
-    expect(pages).toEqual(expect.arrayContaining(['/index.html', '/zh/index.html', '/404.html']));
+    const built = ALL_PAGES.map((p) => `${p.path}index.html`);
+    expect(pages).toEqual(expect.arrayContaining(['/404.html', ...built]));
   });
   describe.each(pages)('%s', (path) => {
     const doc = page(path);

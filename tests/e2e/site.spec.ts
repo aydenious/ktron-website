@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { buildIdle } from './helpers';
+import { buildIdle, overflowing, smallTargets } from './helpers';
 
 const HOMES = ['/', '/zh/'];
 const isPhone = (name: string) => name !== 'desktop';
@@ -8,20 +8,6 @@ const isPhone = (name: string) => name !== 'desktop';
 const WIDTHS = [320, 390, 768, 960, 1000, 1024, 1440];
 /** The two rendered widths the contrast and focus checks run at. */
 const SIZES = [390, 1440];
-
-/** Elements whose right edge passes the viewport, outside any box that scrolls or clips sideways. */
-const overflowing = (page: Page) => page.evaluate(() => {
-  const w = document.documentElement.clientWidth;
-  const clipped = (el: Element | null): boolean => {
-    for (let p = el?.parentElement; p && p !== document.body; p = p.parentElement) {
-      if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(p).overflowX)) return true;
-    }
-    return false;
-  };
-  return [...document.querySelectorAll('body *')]
-    .filter((el) => el.getBoundingClientRect().right > w + 0.5 && !clipped(el) && getComputedStyle(el).position !== 'fixed')
-    .map((el) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 80));
-});
 
 for (const home of HOMES) {
   test.describe(home, () => {
@@ -113,26 +99,11 @@ for (const home of HOMES) {
 }
 
 test('every control meets its target size', async ({ page }, info) => {
-  // 44 by 44 on a touch screen (the repo's rule, WCAG 2.5.5); 24 by 24, WCAG 2.5.8 AA, with a mouse.
-  const min = isPhone(info.project.name) ? 44 : 24;
-  // The one exception: the skip link is parked off-screen until a keyboard user focuses it, so it is
-  // not a tap target. Every other visible a, button and summary must reach the minimum.
+  const min = isPhone(info.project.name) ? 44 : 24; // smallTargets (helpers.ts) says why
   for (const home of HOMES) {
     await page.goto(home);
     await buildIdle(page); // the scene's play button and step dots are built once the reader is near
-    const small = await page.evaluate((size) => {
-      const out: string[] = [];
-      for (const el of document.querySelectorAll('a[href], button, summary')) {
-        if (!el.checkVisibility() || el.matches('a.skip')) continue;
-        const r = el.getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) continue;
-        // An inline link inside a paragraph wraps with the text: only its height is fixed.
-        const inlineInParagraph = el.tagName === 'A' && el.closest('p') !== null;
-        const label = `${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 24)}" ${Math.round(r.width)}x${Math.round(r.height)}`;
-        if (r.height < size || (!inlineInParagraph && r.width < size)) out.push(label);
-      }
-      return out;
-    }, min);
+    const small = await smallTargets(page, min);
     expect(small, `${home} at ${min} px`).toEqual([]);
   }
 });

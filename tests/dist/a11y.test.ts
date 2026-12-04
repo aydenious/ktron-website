@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tokenValue } from '../../src/styles/token';
+import { ALL_PAGES } from '../helpers/pages';
 import { page } from './dist';
 
-const PAGES = ['/', '/zh/', '/404.html'];
+const PAGES = [...ALL_PAGES.map((p) => p.path), '/404.html'];
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
 describe.each(PAGES)('%s accessible names', (path) => {
@@ -22,14 +23,15 @@ describe.each(PAGES)('%s accessible names', (path) => {
   });
 });
 
-describe.each(['/', '/zh/'])('%s language switch', (path) => {
-  it('the header and the footer switch are named by their visible text and keep the hash', () => {
+describe.each(ALL_PAGES)('$path language switch', ({ path, twin, id }) => {
+  it('the header and the footer switch are named by their visible text; on a home page they keep the hash', () => {
     const links = page(path).querySelectorAll('a[hreflang]');
     expect(links).toHaveLength(2);
     for (const a of links) {
       expect(a.getAttribute('aria-label')).toBeUndefined();
       expect(a.getAttribute('lang')).toBe(a.getAttribute('hreflang'));
-      expect(a.hasAttribute('data-keep-hash')).toBe(true);
+      expect(a.hasAttribute('data-keep-hash')).toBe(!id);
+      expect(a.getAttribute('href')).toBe(twin);
     }
   });
 });
