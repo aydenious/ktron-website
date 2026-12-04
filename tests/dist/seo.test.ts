@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FAQ_COUNT } from '../../src/faq';
+import { traceKeys } from '../../src/pages/llms.txt';
 import { ADDRESS, COMPANY, CONTACT, PROFILES, SERVICE_IDS } from '../../src/site';
 import en from '../../src/i18n/en.json';
 import zh from '../../src/i18n/zh.json';
@@ -12,6 +13,9 @@ interface Business {
 }
 interface Faq { mainEntity: { name: string; acceptedAnswer: { text: string } }[] }
 type GraphNode = { '@type': string } & Partial<Business & Faq>;
+
+/** Words that would promise or hint at a price, in either language. The owner has not said any of them. */
+const priceWords = (text: string) => text.match(/\b(?:[Ff]ree|[Pp]aid|RM|[Dd]iscount)\b|免费|付费|折扣/g) ?? [];
 
 const PAGES = [
   { path: '/', lang: 'en', s: en, canonical: 'https://ktron.my/' },
@@ -75,6 +79,9 @@ describe.each(PAGES)('$path search data', ({ path, lang, s, canonical }) => {
     expect(`${a.streetAddress}, ${a.postalCode} ${a.addressLocality}, ${a.addressRegion}`).toBe(CONTACT.address);
     expect(a.streetAddress).toBe(ADDRESS.street);
   });
+  it('the visible FAQ makes no promise about price: no free, paid, RM, discount', () => {
+    expect(priceWords(doc.querySelector('#faq')!.text)).toEqual([]);
+  });
   it('the FAQPage is the visible FAQ: same questions and answers, same order', () => {
     const visible = doc.querySelectorAll('#faq details').map((d) => ({
       q: d.querySelector('summary')!.text,
@@ -115,7 +122,19 @@ describe('site files', () => {
     it('holds no number the owner has not stated', () => {
       const own = [CONTACT.phoneShown, CONTACT.address, COMPANY.reg, CONTACT.whatsapp];
       const rest = own.reduce((t, v) => t.replaceAll(v, ''), txt());
-      expect(new Set(rest.match(/\d[\d–.,]*/g))).toEqual(new Set(['3', '10', '50', '2–3', '20–25', '2']));
+      const found = (rest.match(/\d[\d–.,]*/g) ?? []).map((n) => n.replace(/[.,]+$/, ''));
+      const allowed = new Set(['3', '10', '50', '2–3', '20–25', '2']);
+      expect(found.filter((n) => !allowed.has(n))).toEqual([]);
+    });
+    it('is not in the sitemap', () => {
+      expect(readFileSync('dist/sitemap-0.xml', 'utf8')).not.toContain('llms');
+    });
+    it('traceKeys covers every trace.<n> string', () => {
+      const all = Object.keys(en).filter((k) => /^trace\.\d+$/.test(k));
+      expect([...traceKeys].sort()).toEqual(all.sort());
+    });
+    it('makes no promise about price: no free, paid, RM, discount', () => {
+      expect(priceWords(txt())).toEqual([]);
     });
   });
 });

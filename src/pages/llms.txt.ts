@@ -3,7 +3,8 @@ import { AREA_KEYS, COMPANY, CONTACT, SERVICE_IDS, SITE_URL } from '../site';
 import { LANGS, t, type Key } from '../i18n';
 
 const en = (key: Key) => t('en', key);
-const traceKeys: Key[] = ['trace.1', 'trace.2', 'trace.3', 'trace.4'];
+// Hand-picked strings: tests/dist/seo.test.ts checks traceKeys covers every `trace.<n>` and faq.5 names every place.
+export const traceKeys: Key[] = ['trace.1', 'trace.2', 'trace.3', 'trace.4'];
 
 /** Plain-text facts for AI answers (llmstxt.org), built from the English strings so it cannot drift from the page. */
 export const GET: APIRoute = () => {

@@ -13,7 +13,7 @@ interface Props {
   path: string;
   noindex?: boolean;
   localBusiness?: boolean;
-  /** More schema.org nodes for the page's one @graph (the FAQPage on the home pages). */
+  /** More schema.org nodes for the page's one @graph (the FAQPage on the home pages). Rendered only with `localBusiness`. */
   nodes?: Record<string, unknown>[];
 }
 const { lang, title, description, path, noindex = false, localBusiness = false, nodes = [] } = Astro.props;

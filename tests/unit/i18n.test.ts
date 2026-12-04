@@ -16,6 +16,11 @@ describe('i18n strings (gate 2)', () => {
     expect(faq(en)).toEqual(want);
     expect(faq(zh)).toEqual(want);
   });
+  it.each([['en', en], ['zh', zh]] as const)('%s: faq.5.a names every service area', (_, d) => {
+    const places = Object.keys(d).filter((k) => k.startsWith('area.place.')).map((k) => d[k as keyof typeof d]);
+    expect(places).toHaveLength(8);
+    expect(places.filter((p) => !d['faq.5.a'].includes(p))).toEqual([]);
+  });
   it('no value is empty', () => {
     for (const [k, v] of [...Object.entries(en), ...Object.entries(zh)]) expect(v.trim(), k).not.toBe('');
   });
