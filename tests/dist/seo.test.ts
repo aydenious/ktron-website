@@ -5,7 +5,8 @@ import { traceKeys } from '../../src/pages/llms.txt';
 import { SERVICE_FAQ, servicePath } from '../../src/services';
 import { ADDRESS, COMPANY, CONTACT, PROFILES, SERVICE_IDS } from '../../src/site';
 import en from '../../src/i18n/en.json';
-import { ALL_PAGES, HOME_PAGES, priceWords, SERVICE_PAGES } from '../helpers/pages';
+import { LANGS } from '../../src/i18n';
+import { ALL_PAGES, HOME_PAGES, LANG_LIST, priceWords, SERVICE_PAGES } from '../helpers/pages';
 import { page } from './dist';
 
 interface Business {
@@ -22,7 +23,7 @@ const keys = (v: unknown): string[] =>
   Array.isArray(v) ? v.flatMap(keys) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...keys(x)]) : [];
 const FORBIDDEN_KEYS = ['openingHours', 'openingHoursSpecification', 'priceRange', 'aggregateRating', 'review', 'offers', 'makesOffer', 'hasOfferCatalog', 'price', 'priceCurrency'];
 
-describe.each(ALL_PAGES)('$path search data', ({ path, lang, htmlLang, s, canonical, twin, id, title, description, h1 }) => {
+describe.each(ALL_PAGES)('$path search data', ({ path, lang, htmlLang, s, canonical, alternates, id, title, description, h1 }) => {
   const doc = page(path);
   const attr = (sel: string, a: string) => doc.querySelector(sel)?.getAttribute(a);
   const url = (p: string) => new URL(p, 'https://ktron.my').href;
@@ -34,13 +35,13 @@ describe.each(ALL_PAGES)('$path search data', ({ path, lang, htmlLang, s, canoni
     expect(doc.querySelector('meta[name=robots]')).toBeNull();
     if (id) expect(description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
   });
-  it('canonical, and hreflang alternates pointing at this page and its twin, x-default the English one', () => {
-    const en = lang === 'en' ? path : twin;
-    const zh = lang === 'zh' ? path : twin;
+  it('canonical, and hreflang alternates pointing at this page in every language, itself included, x-default the English one', () => {
+    expect(alternates[lang]).toBe(path);
     expect(attr('link[rel=canonical]', 'href')).toBe(canonical);
     expect(doc.querySelectorAll('link[rel=alternate][hreflang]').map((l) => `${l.getAttribute('hreflang')} ${l.getAttribute('href')}`)).toEqual([
-      `en ${url(en)}`, `zh-Hans ${url(zh)}`, `x-default ${url(en)}`,
+      ...LANG_LIST.map((code) => `${LANGS[code].htmlLang} ${url(alternates[code])}`), `x-default ${url(alternates.en)}`,
     ]);
+    expect(attr('meta[property="og:locale"]', 'content')).toBe(LANGS[lang].ogLocale);
   });
   it('share image and icons', () => {
     expect(attr('meta[property="og:image"]', 'content')).toBe(`https://ktron.my/og/${lang}.png`);
@@ -122,30 +123,29 @@ describe('across pages', () => {
     expect(unique(docs.map(({ doc }) => doc.querySelector('h1')!.text.trim()))).toEqual([]);
   });
   it('the pages are the home pages and a page per service per language', () => {
-    expect(ALL_PAGES).toHaveLength(2 + SERVICE_IDS.length * 2);
-    expect(SERVICE_PAGES.map((p) => p.path).sort()).toEqual(SERVICE_IDS.flatMap((id) => [servicePath('en', id), servicePath('zh', id)]).sort());
+    expect(ALL_PAGES).toHaveLength(LANG_LIST.length * (1 + SERVICE_IDS.length));
+    expect(SERVICE_PAGES.map((p) => p.path).sort()).toEqual(SERVICE_IDS.flatMap((id) => LANG_LIST.map((lang) => servicePath(lang, id))).sort());
   });
 });
 
 describe('site files', () => {
-  it('404 is not indexed and links both home pages', () => {
+  it('404 is not indexed and links every home page', () => {
     const doc = page('/404.html');
     expect(doc.querySelector('meta[name=robots]')?.getAttribute('content')).toContain('noindex');
     expect(doc.querySelector('link[rel=alternate]')).toBeNull();
     const hrefs = doc.querySelectorAll('a').map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(expect.arrayContaining(['/', '/zh/']));
+    expect(hrefs).toEqual(expect.arrayContaining(LANG_LIST.map((lang) => LANGS[lang].path)));
   });
   const sitemap = () => readFileSync('dist/sitemap-0.xml', 'utf8');
-  it('sitemap lists the home pages and every service page, in both languages, and nothing else', () => {
+  it('sitemap lists the home pages and every service page, in every language, and nothing else', () => {
     const locs = [...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
     expect(locs).toEqual(ALL_PAGES.map((p) => p.canonical).sort());
   });
-  it('the sitemap pairs each page with its twin', () => {
-    for (const { canonical, twin, lang } of ALL_PAGES) {
+  it('the sitemap pairs each page with itself and its twin in every other language', () => {
+    for (const { canonical, alternates } of ALL_PAGES) {
       const entry = sitemap().match(new RegExp(`<url><loc>${canonical}</loc>(.*?)</url>`))![1];
       const links = [...entry.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]} ${m[2]}`).sort();
-      const [e, z] = lang === 'en' ? [canonical, new URL(twin, canonical).href] : [new URL(twin, canonical).href, canonical];
-      expect(links).toEqual([`en ${e}`, `zh-Hans ${z}`]);
+      expect(links).toEqual(LANG_LIST.map((code) => `${LANGS[code].htmlLang} ${new URL(alternates[code], canonical).href}`).sort());
     }
   });
   it('robots.txt points to the sitemap', () => {
@@ -158,7 +158,7 @@ describe('site files', () => {
       for (const v of [CONTACT.whatsapp, CONTACT.phoneShown, CONTACT.email, CONTACT.address, COMPANY.line]) expect(t).toContain(v);
       for (const id of SERVICE_IDS) expect(t).toContain(en[`services.${id}.name`]);
     });
-    it('lists the English pages: both home pages and each service page, and no other URL', () => {
+    it('lists the English pages: every home page and each English service page, and no other URL', () => {
       const urls = new Set(txt().match(/https?:\/\/[^\s)]+/g));
       const pages = [...HOME_PAGES, ...SERVICE_PAGES.filter((p) => p.lang === 'en')].map((p) => p.canonical);
       expect([...urls].sort()).toEqual([...pages, CONTACT.whatsapp].sort());

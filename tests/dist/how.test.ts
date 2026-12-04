@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import en from '../../src/i18n/en.json';
 import zh from '../../src/i18n/zh.json';
+import ms from '../../src/i18n/ms.json';
 import { STILLS } from '../../src/components/scene/steps';
 import { page } from './dist';
 
-describe.each([['/', en], ['/zh/', zh]] as const)('%s how it works stills', (path, s) => {
+describe.each([['/', en], ['/zh/', zh], ['/ms/', ms]] as const)('%s how it works stills', (path, s) => {
   const steps = page(path).querySelectorAll('#how ol[data-stills] > li[data-step]');
   const shown = (i: number, sel: string) =>
     steps[i].querySelectorAll(sel).filter((e) => e.getAttribute('visibility') === 'visible').length;
@@ -53,7 +54,7 @@ describe.each([['/', en], ['/zh/', zh]] as const)('%s how it works stills', (pat
   });
   it('the QC sign reads QC in every still, in the page language (no magnification: microscopes are on request)', () => {
     steps.forEach((li, i) => expect(li.querySelector('svg .text-qc')?.text, `still ${i + 1}`).toBe(s['scene.qc']));
-    expect(s['scene.qc']).toBe(path === '/' ? 'QC' : '质检');
+    expect(s['scene.qc']).toBe(path === '/zh/' ? '质检' : 'QC');
   });
   it('the van body faces as the model says, and the KTRON name is never inside the flipped group', () => {
     STILLS.forEach((_, i) => {
@@ -63,7 +64,7 @@ describe.each([['/', en], ['/zh/', zh]] as const)('%s how it works stills', (pat
   });
 });
 
-describe.each([['/', en], ['/zh/', zh]] as const)('%s how it works controls (the template the script clones)', (path, s) => {
+describe.each([['/', en], ['/zh/', zh], ['/ms/', ms]] as const)('%s how it works controls (the template the script clones)', (path, s) => {
   const controls = page(path).querySelector('#how template[data-controls]');
   it('holds five step dots, each a button named for its step', () => {
     expect(controls).not.toBeNull();

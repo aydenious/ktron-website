@@ -99,10 +99,13 @@ const { lang } = Astro.props;
   .dot[aria-current='step'] span, .dot[aria-current='step']:hover span { background: currentColor; }
   .toggle { min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--navy); border-radius: var(--radius); background: transparent; color: var(--navy); font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
   @media (hover: hover) { .toggle:hover { background: var(--gold-soft); } }
-  /* One label at a time, by state: Pause while playing, Replay when finished, Play otherwise. */
-  .toggle [data-label] { display: none; align-items: center; gap: 8px; }
+  /* One label at a time, by state: Pause while playing, Replay when finished, Play otherwise. The three share one
+     cell, so the button is as wide as the longest in the page's language and does not change width (or move, as it
+     sits at the right edge) when the label changes; a hidden label is out of the accessible name too. */
+  .toggle { display: inline-grid; justify-items: center; }
+  .toggle [data-label] { grid-area: 1 / 1; visibility: hidden; display: inline-flex; align-items: center; gap: 8px; }
   .how[data-play='playing'] [data-label='pause'], .how[data-play='done'] [data-label='replay'],
-  .how[data-play='idle'] [data-label='play'], .how[data-play='paused'] [data-label='play'] { display: inline-flex; }
+  .how[data-play='idle'] [data-label='play'], .how[data-play='paused'] [data-label='play'] { visibility: visible; }
   .stills { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 40px; }
   figure { margin: 0; display: grid; gap: 14px; }
   figure :global(svg.scene) { width: 100%; height: auto; border-radius: var(--radius); }

@@ -2,8 +2,9 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { SERVICE_IDS } from '../../src/site';
 import { overflowing, smallTargets } from './helpers';
+import { E2E_LANGS, LANG_CODES, servicePath } from './langs';
 
-const PAGES = SERVICE_IDS.flatMap((id) => [`/services/${id}/`, `/zh/services/${id}/`]);
+const PAGES = SERVICE_IDS.flatMap((id) => LANG_CODES.map((lang) => servicePath(lang, id)));
 const isPhone = (name: string) => name !== 'desktop';
 
 for (const path of PAGES) {
@@ -42,14 +43,18 @@ for (const path of PAGES) {
 }
 
 test.describe('one service page, the way a reader moves through it', () => {
-  test('the language switch lands on the same service in the other language, and back', async ({ page }) => {
+  test('the language switch lands on the same service in each other language, and back', async ({ page }) => {
+    const h1 = { en: 'Deflashing in Johor', zh: '柔佛去毛边', ms: 'Deflashing di Johor' };
+    const to = (lang: keyof typeof h1) => page.locator(`header a.lang[hreflang="${E2E_LANGS[lang].htmlLang}"]`);
     await page.goto('/services/deflashing/');
-    await page.locator('header a.lang').click();
+    for (const lang of ['zh', 'ms', 'en'] as const) {
+      await to(lang).click();
+      await expect(page).toHaveURL(new RegExp(`${servicePath(lang, 'deflashing')}$`));
+      await expect(page.locator('h1')).toHaveText(h1[lang]);
+    }
+    await to('ms').click();
+    await to('zh').click(); // from one translation to the other, not through English
     await expect(page).toHaveURL(/\/zh\/services\/deflashing\/$/);
-    await expect(page.locator('h1')).toHaveText('柔佛去毛边');
-    await page.locator('header a.lang').click();
-    await expect(page).toHaveURL(/\/services\/deflashing\/$/);
-    await expect(page.locator('h1')).toHaveText('Deflashing in Johor');
   });
 
   test('the header leads back to the home page section', async ({ page }, info) => {
@@ -64,16 +69,19 @@ test.describe('one service page, the way a reader moves through it', () => {
     await expect(page.locator('#how h2')).toBeInViewport();
   });
 
-  test('the Chinese header leads to the Chinese home page section', async ({ page }, info) => {
-    await page.goto('/zh/services/deflashing/');
-    if (isPhone(info.project.name)) {
-      await page.locator('details.menu summary').click();
-      await page.locator('details.menu a[href="/zh/#contact"]').click();
-    } else {
-      await page.locator('header .desk a[href="/zh/#contact"]').click();
-    }
-    await expect(page).toHaveURL(/\/zh\/#contact$/);
-  });
+  for (const lang of ['zh', 'ms'] as const) {
+    test(`the ${lang} header leads to the ${lang} home page section`, async ({ page }, info) => {
+      const home = E2E_LANGS[lang].path;
+      await page.goto(servicePath(lang, 'deflashing'));
+      if (isPhone(info.project.name)) {
+        await page.locator('details.menu summary').click();
+        await page.locator(`details.menu a[href="${home}#contact"]`).click();
+      } else {
+        await page.locator(`header .desk a[href="${home}#contact"]`).click();
+      }
+      await expect(page).toHaveURL(new RegExp(`${home}#contact$`));
+    });
+  }
 
   test('the home card is a link to its page, whole card', async ({ page }) => {
     await page.goto('/');

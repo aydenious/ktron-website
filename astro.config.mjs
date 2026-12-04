@@ -7,7 +7,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !/\/og\//.test(page),
-      i18n: { defaultLocale: 'en', locales: { en: 'en', zh: 'zh-Hans' } },
+      i18n: { defaultLocale: 'en', locales: { en: 'en', zh: 'zh-Hans', ms: 'ms' } },
     }),
   ],
 });

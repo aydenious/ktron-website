@@ -1,9 +1,12 @@
 import { faqPage } from './faq';
 import { AREA_SERVED, SITE_URL, type ServiceId } from './site';
-import { LANGS, t, type Key, type Lang } from './i18n';
+import { alternatesOf, LANGS, t, type Key, type Lang } from './i18n';
 
-/** `/services/<id>/` in English, `/zh/services/<id>/` in Chinese. */
+/** `/services/<id>/` in English, `/zh/services/<id>/` in Chinese, `/ms/services/<id>/` in Malay. */
 export const servicePath = (lang: Lang, id: ServiceId) => `${LANGS[lang].path}services/${id}/`;
+
+/** One service page in every language. */
+export const serviceAlternates = (id: ServiceId) => alternatesOf((lang) => servicePath(lang, id));
 
 /** The points on a service page, in order. Each is a fact the owner has stated (docs/plans/2026-12-03-seo-geo-design.md). */
 export const SERVICE_POINTS: Record<ServiceId, Key[]> = {

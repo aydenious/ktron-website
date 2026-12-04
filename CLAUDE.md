@@ -1,7 +1,7 @@
 # KTRON website
 
 The marketing site for Ktron Engineering Enterprise at `ktron.my`: Astro, static output, English
-at `/` and Chinese at `/zh/`, built and served by Cloudflare Pages. The spec and the plan live in
+at `/`, Chinese at `/zh/` and Malay at `/ms/`, built and served by Cloudflare Pages. The spec and the plan live in
 the private KTRON system repo (`docs/plans/2026-11-16-ktron-website-*.md` there).
 
 ## Harness (read first)
@@ -27,8 +27,9 @@ npm fails `npm ci` in CI.
 - No real system screenshots, worker names or faces, prices, client logos or testimonials.
 - This repo is public: no secrets, no `.env` values, and no self-hosted CI runner (HARNESS section 9).
 - Structured data is one `@graph` script, built in `src/layouts/Base.astro`; no offers, prices, ratings, reviews or hours in it. The FAQPage reads the same strings as the visible FAQ (`src/faq.ts`). `/llms.txt` is built from `en.json` and `src/site.ts`: never type its copy twice (`tests/dist/seo.test.ts`).
-- Each service has a page per language, `/services/<id>/` and `/zh/services/<id>/`, from `SERVICE_IDS` in `src/site.ts` through `src/components/ServicePage.astro`; the home cards, the Footer and `/llms.txt` link them. A page's points are facts the owner stated, chosen in `SERVICE_POINTS` (`src/services.ts`): a part is named only as "parts such as ...", never tied to one service, and no tool or method is named. The copy facts are the design doc's Facts list (`docs/plans/2026-12-03-seo-geo-design.md`), and `tests/dist/services.test.ts` checks them.
+- Each service has a page per language, `/services/<id>/`, `/zh/services/<id>/` and `/ms/services/<id>/`, from `SERVICE_IDS` in `src/site.ts` through `src/components/ServicePage.astro`; the home cards, the Footer and `/llms.txt` link them. A page's points are facts the owner stated, chosen in `SERVICE_POINTS` (`src/services.ts`): a part is named only as "parts such as ...", never tied to one service, and no tool or method is named. The copy facts are the design doc's Facts list (`docs/plans/2026-12-03-seo-geo-design.md`), and `tests/dist/services.test.ts` checks them.
 - Every page states its own `hreflang` pair through `Base.astro`'s `alternates` prop (a page without it is a home page); the sitemap pairs the same twins, and a page's title, description and H1 are unique (`tests/dist/seo.test.ts`). Section links in the Header go to the home page's section from any other page.
+- The languages are `LANGS` in `src/i18n/index.ts` (`en`, `zh`, `ms`; the switch shows `EN`, `中文`, `BM`); a page states its address in every language (`alternatesOf`, `serviceAlternates`), and Base, the Header and Footer switch (`LangSwitch.astro`), the sitemap and `/llms.txt` read that one list. `ms.json` has exactly the keys of `en.json` and says no more than it (`tests/unit/i18n.test.ts`: key and number parity, Malaysian not Indonesian words); the facts guards (`tests/helpers/facts.ts`) know the Malay words for microscope, "on request" and tools. A new language adds its JSON, its two page files under `src/pages/<code>/`, its `og/<code>.png` (`scripts/make-og.mjs <code>`), and a block on the 404 page; every test loops over `LANG_LIST`/`LANG_CODES`, and the browser tests' copy of the list (`tests/e2e/langs.ts`) is checked against it.
 - A task that adds a file a rule here should name adds the rule in the same commit.
 - Merging is the owner's call. Merge with `gh pr merge <n> --squash --delete-branch --match-head-commit <sha>`
   only when no check is outside SUCCESS and the review verdict names that sha.

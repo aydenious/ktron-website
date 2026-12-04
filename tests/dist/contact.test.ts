@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { page } from './dist';
 
-describe.each(['/', '/zh/'])('%s contact links', (path) => {
+describe.each(['/', '/zh/', '/ms/'])('%s contact links', (path) => {
   const doc = page(path);
   const hrefs = doc.querySelectorAll('a[href]').map((a) => a.getAttribute('href')!);
   it('every WhatsApp, phone and email link is exact', () => {

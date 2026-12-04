@@ -1,12 +1,12 @@
 ---
 import Logo from './Logo.astro';
+import LangSwitch from './LangSwitch.astro';
 import { COMPANY, SERVICE_IDS } from '../site';
 import { servicePath } from '../services';
-import { LANGS, otherLang, t, type Key, type Lang } from '../i18n';
-/** `twin`: on a service page, the same page in the other language. */
-interface Props { lang: Lang; twin?: string }
-const { lang, twin } = Astro.props;
-const other = otherLang(lang);
+import { t, type Key, type Lang } from '../i18n';
+/** `alternates`: on a service page, the same page in each language. */
+interface Props { lang: Lang; alternates?: Record<Lang, string> }
+const { lang, alternates } = Astro.props;
 ---
 <footer class="site-footer on-dark">
   <div class="wrap cols">
@@ -17,11 +17,11 @@ const other = otherLang(lang);
         {SERVICE_IDS.map((id) => <li><a href={servicePath(lang, id)}>{t(lang, `services.${id}.name` as Key)}</a></li>)}
       </ul>
     </nav>
-    <p class="links">
-      <a href={twin ?? LANGS[other].path} hreflang={LANGS[other].htmlLang} lang={LANGS[other].htmlLang} data-keep-hash={twin === undefined ? '' : undefined}>{t(lang, 'lang.other')}</a>
+    <div class="links">
+      <LangSwitch lang={lang} alternates={alternates} />
       <span aria-hidden="true">·</span>
       <a href="https://github.com/aydenious/ktron-website/blob/main/CREDITS.md">{t(lang, 'footer.credits')}</a>
-    </p>
+    </div>
     <p>{t(lang, 'footer.rights')}</p>
   </div>
 </footer>
@@ -30,6 +30,7 @@ const other = otherLang(lang);
   .cols { display: grid; gap: 8px; }
   .logo :global(svg) { width: 120px; margin-bottom: 8px; }
   a { color: var(--gold-soft); }
+  .site-footer { --lang-color: var(--gold-soft); }
   p { margin: 0; }
   /* Tap targets are at least 44 px tall (WCAG 2.5.8). */
   .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }

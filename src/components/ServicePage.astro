@@ -9,18 +9,19 @@ import WhatsAppButton from './WhatsAppButton.astro';
 import FloatingWhatsApp from './FloatingWhatsApp.astro';
 import { photos, positionOf, widthsFor } from '../assets/photos';
 import { SERVICE_IDS, type ServiceId } from '../site';
-import { breadcrumb, SERVICE_FAQ, SERVICE_POINTS, serviceNodes, servicePath } from '../services';
-import { otherLang, t, type Key, type Lang } from '../i18n';
-/** One service's page, in one language: `/services/<id>/` and `/zh/services/<id>/`. */
+import { breadcrumb, SERVICE_FAQ, SERVICE_POINTS, serviceAlternates, serviceNodes, servicePath } from '../services';
+import { t, type Key, type Lang } from '../i18n';
+/** One service's page, in one language: `/services/<id>/`, `/zh/services/<id>/` and `/ms/services/<id>/`. */
 interface Props { lang: Lang; id: ServiceId }
 const { lang, id } = Astro.props;
 const name = t(lang, `services.${id}.name` as Key);
 const crumbs = breadcrumb(lang, id);
+const alternates = serviceAlternates(id);
 const others = SERVICE_IDS.filter((other) => other !== id);
 ---
 <Base lang={lang} title={t(lang, 'svc.title', { name })} description={t(lang, `svc.${id}.desc` as Key)} path={servicePath(lang, id)}
-  alternates={{ en: servicePath('en', id), zh: servicePath('zh', id) }} localBusiness nodes={serviceNodes(lang, id)}>
-  <Header lang={lang} twin={servicePath(otherLang(lang), id)} />
+  alternates={alternates} localBusiness nodes={serviceNodes(lang, id)}>
+  <Header lang={lang} alternates={alternates} />
   <main id="main">
     <section id="intro" class="intro" aria-labelledby="intro-title">
       <div class="wrap grid">
@@ -68,7 +69,7 @@ const others = SERVICE_IDS.filter((other) => other !== id);
       </div>
     </section>
   </main>
-  <Footer lang={lang} twin={servicePath(otherLang(lang), id)} />
+  <Footer lang={lang} alternates={alternates} />
   <FloatingWhatsApp lang={lang} />
 </Base>
 <style>
