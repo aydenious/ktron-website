@@ -1,9 +1,11 @@
 ---
 import Logo from './Logo.astro';
 import { LANGS, otherLang, t, type Lang, type Key } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+/** `twin`: on a service page, the same page in the other language; a home page leaves it out and its links stay on the page. */
+interface Props { lang: Lang; twin?: string }
+const { lang, twin } = Astro.props;
 const other = otherLang(lang);
+const base = twin === undefined ? '' : LANGS[lang].path; // a section link on another page goes to the home page's section
 const links: [string, Key][] = [['services', 'nav.services'], ['how', 'nav.how'], ['traceability', 'nav.trace'], ['contact', 'nav.contact']];
 ---
 <a class="skip" href="#main">{t(lang, 'nav.skip')}</a>
@@ -11,14 +13,14 @@ const links: [string, Key][] = [['services', 'nav.services'], ['how', 'nav.how']
   <div class="wrap bar">
     <a class="logo" href={LANGS[lang].path}><Logo /></a>
     <nav class="desk" aria-label={t(lang, 'nav.menu')}>
-      {links.map(([id, key]) => <a href={`#${id}`}>{t(lang, key)}</a>)}
+      {links.map(([id, key]) => <a href={`${base}#${id}`}>{t(lang, key)}</a>)}
     </nav>
-    <a class="lang" href={LANGS[other].path} hreflang={LANGS[other].htmlLang} lang={LANGS[other].htmlLang}
-       data-keep-hash>{t(lang, 'lang.other')}</a>
+    <a class="lang" href={twin ?? LANGS[other].path} hreflang={LANGS[other].htmlLang} lang={LANGS[other].htmlLang}
+       data-keep-hash={twin === undefined ? '' : undefined}>{t(lang, 'lang.other')}</a>
     <details class="menu">
       <summary>{t(lang, 'nav.menu')}</summary>
       <nav aria-label={t(lang, 'nav.menu')}>
-        {links.map(([id, key]) => <a href={`#${id}`}>{t(lang, key)}</a>)}
+        {links.map(([id, key]) => <a href={`${base}#${id}`}>{t(lang, key)}</a>)}
       </nav>
     </details>
   </div>

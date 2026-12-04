@@ -1,0 +1,106 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Faq from './Faq.astro';
+import ServiceArea from './ServiceArea.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+import FloatingWhatsApp from './FloatingWhatsApp.astro';
+import { photos, positionOf, widthsFor } from '../assets/photos';
+import { SERVICE_IDS, type ServiceId } from '../site';
+import { breadcrumb, SERVICE_FAQ, SERVICE_POINTS, serviceNodes, servicePath } from '../services';
+import { otherLang, t, type Key, type Lang } from '../i18n';
+/** One service's page, in one language: `/services/<id>/` and `/zh/services/<id>/`. */
+interface Props { lang: Lang; id: ServiceId }
+const { lang, id } = Astro.props;
+const name = t(lang, `services.${id}.name` as Key);
+const crumbs = breadcrumb(lang, id);
+const others = SERVICE_IDS.filter((other) => other !== id);
+---
+<Base lang={lang} title={t(lang, 'svc.title', { name })} description={t(lang, `svc.${id}.desc` as Key)} path={servicePath(lang, id)}
+  alternates={{ en: servicePath('en', id), zh: servicePath('zh', id) }} localBusiness nodes={serviceNodes(lang, id)}>
+  <Header lang={lang} twin={servicePath(otherLang(lang), id)} />
+  <main id="main">
+    <section id="intro" class="intro" aria-labelledby="intro-title">
+      <div class="wrap grid">
+        <div class="head">
+          <nav class="crumbs" aria-label={t(lang, 'crumb.label')}>
+            <ol role="list">
+              {crumbs.slice(0, -1).map(({ name, path }) => <li><a href={path}>{name}</a></li>)}
+              <li><span aria-current="page">{name}</span></li>
+            </ol>
+          </nav>
+          <h1 id="intro-title">{t(lang, 'svc.h1', { name })}</h1>
+          <p class="lead">{t(lang, `svc.${id}.intro` as Key)}</p>
+        </div>
+        <Picture src={photos[id]} alt={t(lang, `photo.${id}.alt` as Key)} formats={['avif', 'webp']}
+          widths={widthsFor(photos[id], [400, 800])} sizes="(min-width: 960px) 50vw, 100vw" loading="eager" fetchpriority="high"
+          class="photo" style={`object-position: ${positionOf(id)}`} />
+        <div class="body">
+          <ul class="points" role="list">{SERVICE_POINTS[id].map((key) => <li>{t(lang, key)}</li>)}</ul>
+          <WhatsAppButton lang={lang} />
+        </div>
+      </div>
+    </section>
+    <section id="steps" class="steps" aria-labelledby="steps-title">
+      <div class="wrap">
+        <h2 id="steps-title">{t(lang, 'how.title')}</h2>
+        <ol role="list">{[1, 2, 3, 4, 5].map((n) => <li>{t(lang, `how.${n}` as Key)}</li>)}</ol>
+        <p class="turnaround">{t(lang, 'hero.sub')}</p>
+      </div>
+    </section>
+    <ServiceArea lang={lang} />
+    <Faq lang={lang} numbers={SERVICE_FAQ[id]} />
+    <section id="more" class="more" aria-labelledby="more-title">
+      <div class="wrap">
+        <h2 id="more-title">{t(lang, 'svc.others')}</h2>
+        <ul role="list">
+          {others.map((other) => (
+            <li>
+              <a href={servicePath(lang, other)}>
+                <strong>{t(lang, `services.${other}.name` as Key)}</strong>
+                <span>{t(lang, `services.${other}.text` as Key)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} twin={servicePath(otherLang(lang), id)} />
+  <FloatingWhatsApp lang={lang} />
+</Base>
+<style>
+  .intro { padding: 16px 0 56px; }
+  .grid { display: grid; gap: 24px; }
+  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; list-style: none; padding: 0; margin: 0 0 8px; font-size: 0.9rem; }
+  .crumbs li + li::before { content: '›'; padding-inline: 2px; }
+  /* Tap targets are at least 44 px (WCAG 2.5.5). */
+  .crumbs a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .crumbs [aria-current] { font-weight: 600; }
+  h1 { font-size: clamp(1.9rem, 5.5vw, 3rem); font-weight: 800; }
+  .lead { font-size: 1.15rem; margin: 0; }
+  .photo { display: block; border-radius: var(--radius); width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .points { margin: 0 0 24px; padding-left: 1.25rem; }
+  .points li { margin-bottom: 8px; }
+  .steps { padding: 56px 0; background: var(--white); }
+  .steps ol { margin: 24px 0; padding-left: 1.5rem; font-size: 1.1rem; }
+  .steps li { margin-bottom: 12px; padding-left: 4px; }
+  .steps li::marker { font-weight: 800; color: var(--navy); }
+  .turnaround { font-weight: 700; color: var(--navy); margin: 0; }
+  .more { padding: 56px 0; }
+  .more ul { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 16px; }
+  .more a { display: grid; gap: 4px; min-height: 44px; padding: 16px 18px; background: var(--white); border: 1px solid var(--grey-2);
+    border-radius: var(--radius); color: var(--slate); text-decoration: none; }
+  .more strong { color: var(--navy); }
+  @media (hover: hover) { .more a:hover { border-color: var(--navy); } }
+  @media (min-width: 600px) { .more ul { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) {
+    .grid { grid-template-columns: 1.1fr 1fr; grid-template-areas: 'head photo' 'body photo'; column-gap: 48px; align-items: start; }
+    .head { grid-area: head; }
+    .photo { grid-area: photo; }
+    .body { grid-area: body; }
+    .more ul { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>

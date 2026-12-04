@@ -1,0 +1,8 @@
+---
+import ServicePage from '../../components/ServicePage.astro';
+import { SERVICE_IDS, type ServiceId } from '../../site';
+export function getStaticPaths() {
+  return SERVICE_IDS.map((id) => ({ params: { id } }));
+}
+---
+<ServicePage lang="en" id={Astro.params.id as ServiceId} />
