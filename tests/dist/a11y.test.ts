@@ -25,7 +25,7 @@ describe.each(PAGES)('%s accessible names', (path) => {
 });
 
 describe.each(ALL_PAGES)('$path language switch', ({ path, lang, alternates, id }) => {
-  it('the header and the footer switch each offer the other languages, named by their visible text; on a home page they keep the hash', () => {
+  it('the header and the footer switch each offer the other languages, named by a label that holds their visible text; on a home page they keep the hash', () => {
     const doc = page(path);
     const others = LANG_LIST.filter((code) => code !== lang);
     for (const where of ['header', 'footer']) {
@@ -35,7 +35,8 @@ describe.each(ALL_PAGES)('$path language switch', ({ path, lang, alternates, id 
       expect(links.map((a) => a.getAttribute('hreflang'))).toEqual(others.map((code) => LANGS[code].htmlLang));
       for (const a of links) {
         const code = others.find((c) => LANGS[c].htmlLang === a.getAttribute('hreflang'))!;
-        expect(a.getAttribute('aria-label')).toBeUndefined();
+        expect(a.getAttribute('aria-label')).toBe(LANGS[code].accessibleName);
+        expect(squash(a.getAttribute('aria-label')!)).toContain(squash(LANGS[code].label));
         expect(a.getAttribute('lang')).toBe(a.getAttribute('hreflang'));
         expect(a.text).toBe(LANGS[code].label);
         expect(a.hasAttribute('data-keep-hash')).toBe(!id);

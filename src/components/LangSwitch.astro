@@ -12,7 +12,7 @@ const { lang, alternates } = Astro.props;
   {LANG_CODES.map((code) => code === lang
     ? <span class="here" aria-current="true" lang={LANGS[code].htmlLang}>{LANGS[code].label}</span>
     : <a class="lang" href={(alternates ?? HOME_ALTERNATES)[code]} hreflang={LANGS[code].htmlLang} lang={LANGS[code].htmlLang}
-        title={LANGS[code].name} data-keep-hash={alternates === undefined ? '' : undefined}>{LANGS[code].label}</a>)}
+        title={LANGS[code].name} aria-label={LANGS[code].accessibleName} data-keep-hash={alternates === undefined ? '' : undefined}>{LANGS[code].label}</a>)}
 </div>
 <style>
   .langs { display: flex; align-items: center; }

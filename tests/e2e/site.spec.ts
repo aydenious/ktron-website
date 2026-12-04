@@ -174,7 +174,16 @@ for (const home of HOMES) {
         expect(Math.min(box.width, box.height), `${width} px`).toBeGreaterThanOrEqual(44);
         expect(box.height, `${width} px: the label stays on one line`).toBeLessThanOrEqual(48);
       }
-      await expect(page.locator('header .langs .here'), `${width} px`).toBeVisible({ visible: width >= 350 });
+      // The page's own language is on screen from 350 px; below that it is clipped to a pixel but stays in the accessibility tree.
+      const here = await page.locator('header .langs .here').evaluate((el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return { display: s.display, visibility: s.visibility, current: el.getAttribute('aria-current'), text: el.textContent, width: Math.round(r.width) };
+      });
+      expect(here, `${width} px`).toMatchObject({ display: expect.not.stringMatching(/^none$/), visibility: 'visible', current: 'true' });
+      expect(here.text?.trim(), `${width} px`).toBeTruthy();
+      if (width < 350) expect(here.width, `${width} px: clipped to a pixel`).toBeLessThanOrEqual(1);
+      else expect(here.width, `${width} px: shown`).toBeGreaterThan(20);
     }
   });
 }

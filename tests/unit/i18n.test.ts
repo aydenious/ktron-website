@@ -19,6 +19,8 @@ describe('i18n strings (gate 2)', () => {
     expect(LANG_CODES).toEqual(['en', 'zh', 'ms']);
     expect(LANG_CODES.map((l) => LANGS[l].label)).toEqual(['EN', '中文', 'BM']);
     expect(LANGS.ms).toMatchObject({ path: '/ms/', htmlLang: 'ms', ogLocale: 'ms_MY' });
+    expect(LANG_CODES.map((l) => LANGS[l].accessibleName)).toEqual(['EN, English', '中文', 'BM, Bahasa Malaysia']);
+    for (const l of LANG_CODES) expect(LANGS[l].accessibleName.toLowerCase(), l).toContain(LANGS[l].label.toLowerCase()); // WCAG 2.5.3, and axe reads the label as whole words: "EN, English", not "English"
   });
   it('the browser tests know the same languages, paths and service pages', () => {
     expect(E2E_CODES).toEqual(LANG_CODES);
