@@ -10,7 +10,8 @@ import { E2E_LANGS, LANG_CODES as E2E_CODES, servicePath as e2eServicePath } fro
 // Values that are the same in every language on purpose (numbers, the company name).
 const SAME_OK = new Set(['footer.rights', 'numbers.since.value', 'numbers.turnaround.value']);
 // Malay shares more with English: numbers, place names, and words both languages write alike (Menu, QC).
-const SAME_OK_MS = new Set([...SAME_OK, 'numbers.workers.value', 'numbers.area.value', 'nav.menu', 'scene.qc',
+// services.deflashing.name: the owner keeps the English trade word "Deflashing" in Malay (2026-12-04)
+const SAME_OK_MS = new Set([...SAME_OK, 'numbers.workers.value', 'numbers.area.value', 'nav.menu', 'scene.qc', 'services.deflashing.name',
   ...Object.keys(en).filter((k) => k.startsWith('area.place.'))]);
 const OTHERS = [['zh', zh], ['ms', ms]] as const;
 

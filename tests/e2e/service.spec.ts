@@ -44,7 +44,7 @@ for (const path of PAGES) {
 
 test.describe('one service page, the way a reader moves through it', () => {
   test('the language switch lands on the same service in each other language, and back', async ({ page }) => {
-    const h1 = { en: 'Deflashing in Johor', zh: '柔佛去毛边', ms: 'Pembuangan flash di Johor' };
+    const h1 = { en: 'Deflashing in Johor', zh: '柔佛去毛边', ms: 'Deflashing di Johor' };
     const to = (lang: keyof typeof h1) => page.locator(`header a.lang[hreflang="${E2E_LANGS[lang].htmlLang}"]`);
     await page.goto('/services/deflashing/');
     for (const lang of ['zh', 'ms', 'en'] as const) {
