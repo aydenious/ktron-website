@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
-import { t } from '../i18n';
+import { LANG_CODES, t } from '../i18n';
 ---
-<Base lang="en" title="Page not found · 找不到页面" description={t('en', 'notfound.text')} path="/404.html" noindex>
+<Base lang="en" title={LANG_CODES.map((l) => t(l, 'notfound.title')).join(' · ')} description={t('en', 'notfound.text')} path="/404.html" noindex>
   <main id="main" class="wrap nf">
     <div class="logo"><Logo /></div>
     <section>
@@ -15,6 +15,11 @@ import { t } from '../i18n';
       <h2>{t('zh', 'notfound.title')}</h2>
       <p>{t('zh', 'notfound.text')}</p>
       <a href="/zh/">{t('zh', 'notfound.home')}</a>
+    </section>
+    <section lang="ms">
+      <h2>{t('ms', 'notfound.title')}</h2>
+      <p>{t('ms', 'notfound.text')}</p>
+      <a href="/ms/">{t('ms', 'notfound.home')}</a>
     </section>
   </main>
 </Base>

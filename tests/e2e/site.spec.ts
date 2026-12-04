@@ -1,8 +1,9 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { buildIdle, overflowing, smallTargets } from './helpers';
+import { E2E_LANGS, LANG_CODES } from './langs';
 
-const HOMES = ['/', '/zh/'];
+const HOMES = LANG_CODES.map((lang) => E2E_LANGS[lang].path);
 const isPhone = (name: string) => name !== 'desktop';
 /** Every viewport the Review Focus names, plus 1000 px where the five-column Numbers grid is tightest. */
 const WIDTHS = [320, 390, 768, 960, 1000, 1024, 1440];
@@ -128,23 +129,55 @@ test.describe('works without JavaScript', () => {
   }
 });
 
-test('missing page shows the bilingual 404', async ({ page }) => {
+test('missing page shows the 404 in every language', async ({ page }) => {
   const res = await page.goto('/zh/servics');
   expect(res?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '找不到页面' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Halaman tidak dijumpai' })).toBeVisible();
+  await page.getByRole('link', { name: 'Pergi ke laman utama' }).click();
+  await expect(page).toHaveURL(/\/ms\/$/);
+  await page.goto('/zh/servics');
   await page.getByRole('link', { name: '返回首页' }).click();
   await expect(page).toHaveURL(/\/zh\/$/);
 });
 
-test('the language switch keeps the section', async ({ page }) => {
-  await page.goto('/#traceability');
-  await page.locator('a.lang').click();
-  await expect(page).toHaveURL(/\/zh\/#traceability$/);
-  await expect(page.locator('#traceability h2')).toBeInViewport();
-  const top = await page.locator('#traceability').evaluate((e) => e.getBoundingClientRect().top);
-  expect(top, 'the section starts below the sticky header').toBeGreaterThanOrEqual(64);
-});
+for (const lang of ['zh', 'ms'] as const) {
+  test(`the language switch keeps the section (to ${lang})`, async ({ page }) => {
+    await page.goto('/#traceability');
+    await page.locator(`a.lang[hreflang="${E2E_LANGS[lang].htmlLang}"]`).first().click();
+    await expect(page).toHaveURL(new RegExp(`${E2E_LANGS[lang].path}#traceability$`));
+    await expect(page.locator('#traceability h2')).toBeInViewport();
+    const top = await page.locator('#traceability').evaluate((e) => e.getBoundingClientRect().top);
+    expect(top, 'the section starts below the sticky header').toBeGreaterThanOrEqual(64);
+  });
+}
+
+for (const home of HOMES) {
+  test(`the header language switch fits the bar at every phone width, and its links are tap targets (${home})`, async ({ page }, info) => {
+    if (!info.project.use.hasTouch) return; // the bar is measured on a touch screen
+    for (const width of [320, 340, 360, 375, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(home);
+      const bar = await page.locator('header .bar').evaluate((el) => {
+        const box = (sel: string) => el.querySelector(sel)!.getBoundingClientRect();
+        return { logoRight: box('a.logo').right, langsLeft: box('.langs').left, langsRight: box('.langs').right, menuLeft: box('details.menu').left,
+          menuRight: box('details.menu').right, width: document.documentElement.clientWidth };
+      });
+      expect(bar.langsLeft, `${width} px: the switch starts after the logo`).toBeGreaterThanOrEqual(bar.logoRight);
+      expect(bar.menuLeft, `${width} px: the menu button starts after the switch`).toBeGreaterThanOrEqual(bar.langsRight);
+      expect(bar.menuRight, `${width} px: the menu button ends inside the screen`).toBeLessThanOrEqual(bar.width);
+      const links = page.locator('header .langs a.lang');
+      await expect(links).toHaveCount(2);
+      for (const a of await links.all()) {
+        const box = (await a.boundingBox())!;
+        expect(Math.min(box.width, box.height), `${width} px`).toBeGreaterThanOrEqual(44);
+        expect(box.height, `${width} px: the label stays on one line`).toBeLessThanOrEqual(48);
+      }
+      await expect(page.locator('header .langs .here'), `${width} px`).toBeVisible({ visible: width >= 350 });
+    }
+  });
+}
 
 test('the phone menu closes after a tap and goes to the section', async ({ page }, info) => {
   await page.goto('/');

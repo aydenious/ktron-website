@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const LIMIT = 500 * 1024;
 
-for (const home of ['/', '/zh/', '/services/deflashing/', '/zh/services/deflashing/']) {
+for (const home of ['/', '/zh/', '/ms/', '/services/deflashing/', '/zh/services/deflashing/', '/ms/services/deflashing/']) {
   test(`first load of ${home} is at most 500 KB`, async ({ page }) => {
     const sizes = new Map<string, number>();
     const reads: Promise<void>[] = [];

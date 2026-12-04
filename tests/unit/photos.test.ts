@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import credits from '../../src/assets/photos/credits.json';
 import en from '../../src/i18n/en.json';
 import zh from '../../src/i18n/zh.json';
+import ms from '../../src/i18n/ms.json';
 import { PHOTO_IDS, PHOTO_POSITION } from '../../src/assets/photos';
 
 const DIR = 'src/assets/photos';
@@ -55,11 +56,12 @@ describe('photos (gate 3 and PRD §4.5)', () => {
       if (want !== null) expect(new URL(c.source).hostname.replace(/^www\./, ''), id).toBe(want);
     }
   });
-  it('every photo has alt text in both languages', () => {
+  it('every photo has alt text in every language', () => {
     for (const id of PHOTO_IDS) {
       const key = `photo.${id}.alt` as keyof typeof en;
       expect(en[key]?.trim(), `en ${key}`).toBeTruthy();
       expect(zh[key]?.trim(), `zh ${key}`).toBeTruthy();
+      expect(ms[key]?.trim(), `ms ${key}`).toBeTruthy();
     }
   });
   // 380, not 1200: the owner's photos are 1248 px sheets, and two card photos are panels cut from one of

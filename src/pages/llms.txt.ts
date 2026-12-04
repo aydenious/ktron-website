@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { AREA_KEYS, COMPANY, CONTACT, SERVICE_IDS, SITE_URL } from '../site';
 import { servicePath } from '../services';
-import { LANGS, t, type Key } from '../i18n';
+import { LANG_CODES, LANGS, t, type Key } from '../i18n';
 
 const en = (key: Key) => t('en', key);
 // Hand-picked strings: tests/dist/seo.test.ts checks traceKeys covers every `trace.<n>` and faq.5 names every place.
@@ -56,8 +56,7 @@ export const GET: APIRoute = () => {
     '',
     '## Pages',
     '',
-    `- [English](${new URL(LANGS.en.path, SITE_URL).href})`,
-    `- [${en('lang.other')}](${new URL(LANGS.zh.path, SITE_URL).href})`,
+    ...LANG_CODES.map((code) => `- [${LANGS[code].name}](${new URL(LANGS[code].path, SITE_URL).href})`),
     ...SERVICE_IDS.map((id) => `- [${en(`services.${id}.name` as Key)}](${new URL(servicePath('en', id), SITE_URL).href})`),
     '',
   ];

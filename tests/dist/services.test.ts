@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { LANGS } from '../../src/i18n';
 import { SERVICE_FAQ, SERVICE_POINTS, servicePath } from '../../src/services';
 import { AREA_KEYS, SERVICE_IDS } from '../../src/site';
 import { METHODS } from '../helpers/facts';
@@ -7,8 +8,8 @@ import { LANG_LIST, DICT, HOME_PAGES, priceWords, SERVICE_PAGES } from '../helpe
 import { page } from './dist';
 
 /** Parts the owner named; they may appear on a service page only inside the "parts such as" sentence. */
-const PART_NAMES = /o-rings?|seals?|caps?\b|lens holders?|connectors?|housings?|O 形圈|密封件|盖子|镜头支架|连接器|外壳/gi;
-/** The numbers the facts hold, as they are written on the page (the Chinese 200万 is the 2 million). */
+const PART_NAMES = /o-rings?|seals?|caps?\b|lens holders?|connectors?|housings?|O 形圈|密封件|盖子|镜头支架|连接器|外壳|penutup|pemegang kanta|penyambung|casing/gi;
+/** The numbers the facts hold, as they are written on the page (the Chinese 200万 is the 2 million; the Malay is "2 juta"). */
 const NUMBERS = new Set(['3', '10', '50', '2–3', '20–25', '2', '200']);
 
 describe('every service has a page in every language, and the home card for it links there', () => {
@@ -26,7 +27,7 @@ describe('every service has a page in every language, and the home card for it l
   });
 });
 
-describe.each(SERVICE_PAGES)('$path', ({ path, lang, id, s, twin }) => {
+describe.each(SERVICE_PAGES)('$path', ({ path, lang, id, s, alternates }) => {
   const doc = page(path);
   const main = doc.querySelector('main')!;
   const name = s[`services.${id!}.name`];
@@ -49,13 +50,17 @@ describe.each(SERVICE_PAGES)('$path', ({ path, lang, id, s, twin }) => {
     expect(new Set(hrefs)).toEqual(new Set(['services', 'how', 'traceability', 'contact'].map((x) => `${home}#${x}`)));
     expect(doc.querySelector('header a.logo')?.getAttribute('href')).toBe(home);
   });
-  it('the language switch, in the header and in the footer, goes to the same service in the other language', () => {
-    const links = doc.querySelectorAll('a[hreflang]');
-    expect(links).toHaveLength(2);
-    for (const a of links) {
-      expect(a.getAttribute('href')).toBe(twin);
-      expect(a.hasAttribute('data-keep-hash')).toBe(false);
-      expect(page(twin).querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(`https://ktron.my${twin}`);
+  it('the language switch, in the header and in the footer, goes to the same service in each other language and marks this one', () => {
+    const others = LANG_LIST.filter((code) => code !== lang);
+    for (const where of ['header', 'footer']) {
+      const links = doc.querySelectorAll(`${where} a[hreflang]`);
+      expect(links.map((a) => [a.getAttribute('hreflang'), a.getAttribute('href'), a.text])).toEqual(
+        others.map((code) => [LANGS[code].htmlLang, alternates[code], LANGS[code].label]));
+      for (const a of links) expect(a.hasAttribute('data-keep-hash')).toBe(false);
+      expect(doc.querySelector(`${where} .langs [aria-current]`)?.text).toBe(LANGS[lang].label);
+    }
+    for (const code of others) {
+      expect(page(alternates[code]).querySelector('link[rel=canonical]')?.getAttribute('href')).toBe(`https://ktron.my${alternates[code]}`);
     }
   });
   it('the footer lists the five service pages', () => {

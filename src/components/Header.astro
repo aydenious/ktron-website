@@ -1,11 +1,11 @@
 ---
 import Logo from './Logo.astro';
-import { LANGS, otherLang, t, type Lang, type Key } from '../i18n';
-/** `twin`: on a service page, the same page in the other language; a home page leaves it out and its links stay on the page. */
-interface Props { lang: Lang; twin?: string }
-const { lang, twin } = Astro.props;
-const other = otherLang(lang);
-const base = twin === undefined ? '' : LANGS[lang].path; // a section link on another page goes to the home page's section
+import LangSwitch from './LangSwitch.astro';
+import { LANGS, t, type Lang, type Key } from '../i18n';
+/** `alternates`: on a service page, the same page in each language; a home page leaves it out and its links stay on the page. */
+interface Props { lang: Lang; alternates?: Record<Lang, string> }
+const { lang, alternates } = Astro.props;
+const base = alternates === undefined ? '' : LANGS[lang].path; // a section link on another page goes to the home page's section
 const links: [string, Key][] = [['services', 'nav.services'], ['how', 'nav.how'], ['traceability', 'nav.trace'], ['contact', 'nav.contact']];
 ---
 <a class="skip" href="#main">{t(lang, 'nav.skip')}</a>
@@ -15,8 +15,7 @@ const links: [string, Key][] = [['services', 'nav.services'], ['how', 'nav.how']
     <nav class="desk" aria-label={t(lang, 'nav.menu')}>
       {links.map(([id, key]) => <a href={`${base}#${id}`}>{t(lang, key)}</a>)}
     </nav>
-    <a class="lang" href={twin ?? LANGS[other].path} hreflang={LANGS[other].htmlLang} lang={LANGS[other].htmlLang}
-       data-keep-hash={twin === undefined ? '' : undefined}>{t(lang, 'lang.other')}</a>
+    <LangSwitch lang={lang} alternates={alternates} />
     <details class="menu">
       <summary>{t(lang, 'nav.menu')}</summary>
       <nav aria-label={t(lang, 'nav.menu')}>
@@ -45,8 +44,10 @@ const links: [string, Key][] = [['services', 'nav.services'], ['how', 'nav.how']
   .logo :global(svg) { width: 120px; }
   .desk { display: none; margin-left: auto; gap: 24px; }
   .desk a, .menu a { color: var(--slate); text-decoration: none; font-weight: 600; }
-  .lang { margin-left: auto; font-weight: 700; color: var(--navy); min-width: 48px; min-height: 48px;
-    display: grid; place-items: center; }
+  .bar > :global(.langs) { margin-left: auto; }
+  /* Below 350 px the logo, the three languages and the menu button do not fit one bar: the page's own language, which
+     is the one not offering a link, is left out there (the two links still lead to the other languages). */
+  @media (max-width: 349px) { .bar :global(.here) { display: none; } }
   .menu summary { list-style: none; cursor: pointer; font-weight: 700; color: var(--navy);
     min-height: 48px; display: grid; place-items: center; padding: 0 8px; }
   .menu summary::-webkit-details-marker { display: none; }
@@ -58,7 +59,7 @@ const links: [string, Key][] = [['services', 'nav.services'], ['how', 'nav.how']
   .menu nav a { padding: 12px 0; }
   @media (min-width: 768px) {
     .desk { display: flex; }
-    .lang { margin-left: 8px; }
+    .bar > :global(.langs) { margin-left: 8px; }
     .menu { display: none; }
   }
 </style>

@@ -1,12 +1,20 @@
-// Usage: npm run build && node scripts/make-og.mjs && npm run build
-// Screenshots /og/en/ and /og/zh/ into public/og/. Run it on a machine with a Simplified
-// Chinese font; CI never runs it. Re-run whenever hero.title or hero.sub changes.
+// Usage: npm run build && node scripts/make-og.mjs [lang ...] && npm run build
+// Screenshots /og/<lang>/ into public/og/ for each language named (all three when none is). The Chinese image
+// needs a machine with a Simplified Chinese font; CI never runs this. Re-run whenever hero.title or hero.sub changes.
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const families = execFileSync('fc-list', [':lang=zh-cn', 'family'], { encoding: 'utf8' });
-if (!/Noto Sans CJK SC|Source Han Sans SC/.test(families)) {
+const LANGS = ['en', 'zh', 'ms'];
+const wanted = process.argv.slice(2);
+const bad = wanted.filter((l) => !LANGS.includes(l));
+if (bad.length) {
+  console.error(`Unknown language: ${bad.join(', ')}. Use ${LANGS.join(', ')}.`);
+  process.exit(1);
+}
+const langs = wanted.length ? wanted : LANGS;
+const families = langs.includes('zh') ? execFileSync('fc-list', [':lang=zh-cn', 'family'], { encoding: 'utf8' }) : '';
+if (langs.includes('zh') && !/Noto Sans CJK SC|Source Han Sans SC/.test(families)) {
   console.error('No Noto Sans CJK SC or Source Han Sans SC on this machine: the Chinese image would use a fallback font.');
   process.exit(1);
 }
@@ -27,7 +35,7 @@ try {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   mkdirSync('public/og', { recursive: true });
-  for (const lang of ['en', 'zh']) {
+  for (const lang of langs) {
     await page.goto(`${BASE}/og/${lang}/`);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `public/og/${lang}.png` });

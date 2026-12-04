@@ -1,18 +1,18 @@
 // Owner rulings: 2026-11-17 10x only (there is no 30x); 2026-12-02 3x added; 2026-12-04 the microscopes are used only
 // when the customer asks. KTRON inspects every lot, and under 3x and 10x microscopes on request.
 const ALLOWED = new Set(['3', '10']);
-// A number, then x or × (English), or then 倍 (Chinese): a magnification claim.
+// A number, then x or × (English, Malay), or then 倍 (Chinese): a magnification claim.
 const CLAIM = /(?<![\w.])(\d+(?:\.\d+)?)\s*(?:[x×](?!\w)|倍)/gi;
 // Anything that says magnification: the word, a lens tool, or a number with x, ×, 倍 or "times" on either side.
-// ("lens" alone is not here: "lens holders" is a part.)
+// ("lens" and "kanta" alone are not here: "lens holders", "pemegang kanta" is a part.)
 const MICROSCOPE = new RegExp(
   [
-    'microscop', 'magnif', 'loupe', '显微', '放大镜', '[一二三四五六七八九十百]+倍',
+    'microscop', 'magnif', 'loupe', '显微', '放大镜', '[一二三四五六七八九十百]+倍', 'mikroskop', 'kanta pembesar', 'pembesaran',
     String.raw`(?<![\w.])\d+(?:\.\d+)?\s*(?:[x×](?!\w)|倍|times\b)`, String.raw`(?<!\w)[x×]\s*\d+`,
   ].join('|'),
   'i',
 );
-const ON_REQUEST = /on request|upon request|if requested|when (?:the )?customers? asks?|客户要求|客户需要/i;
+const ON_REQUEST = /on request|upon request|if requested|when (?:the )?customers? asks?|客户要求|客户需要|atas permintaan|jika diminta/i;
 
 /** Every magnification claim in `text` other than 3x or 10x, as written. */
 export function magnificationHits(text: string): string[] {
@@ -26,5 +26,11 @@ export function unconditionalMicroscope(text: string): string[] {
 }
 
 /** How a job is done is not a fact the owner stated: no tool or method may appear in the copy or in alt text. */
-export const METHODS =
-  /tweezers?|knife|knives|blade|scissors?|cutters?|heat gun|soldering (?:iron|tool)|pliers|\btools?\b|镊子|美工刀|刀片|剪刀|热风|烙铁|钳|工具/i;
+export const METHODS = new RegExp(
+  [
+    String.raw`tweezers?|knife|knives|blade|scissors?|cutters?|heat gun|soldering (?:iron|tool)|pliers|\btools?\b`,
+    '镊子|美工刀|刀片|剪刀|热风|烙铁|钳|工具',
+    String.raw`pisau|penyepit|playar|besi pateri|gunting|pemotong|pistol haba|\balat(?:an)?\b|perkakas`,
+  ].join('|'),
+  'i',
+);

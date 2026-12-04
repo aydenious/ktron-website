@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tokenValue } from '../../src/styles/token';
-import { ALL_PAGES } from '../helpers/pages';
+import { LANGS } from '../../src/i18n';
+import { ALL_PAGES, LANG_LIST } from '../helpers/pages';
 import { page } from './dist';
 
 const PAGES = [...ALL_PAGES.map((p) => p.path), '/404.html'];
@@ -23,15 +24,24 @@ describe.each(PAGES)('%s accessible names', (path) => {
   });
 });
 
-describe.each(ALL_PAGES)('$path language switch', ({ path, twin, id }) => {
-  it('the header and the footer switch are named by their visible text; on a home page they keep the hash', () => {
-    const links = page(path).querySelectorAll('a[hreflang]');
-    expect(links).toHaveLength(2);
-    for (const a of links) {
-      expect(a.getAttribute('aria-label')).toBeUndefined();
-      expect(a.getAttribute('lang')).toBe(a.getAttribute('hreflang'));
-      expect(a.hasAttribute('data-keep-hash')).toBe(!id);
-      expect(a.getAttribute('href')).toBe(twin);
+describe.each(ALL_PAGES)('$path language switch', ({ path, lang, alternates, id }) => {
+  it('the header and the footer switch each offer the other languages, named by their visible text; on a home page they keep the hash', () => {
+    const doc = page(path);
+    const others = LANG_LIST.filter((code) => code !== lang);
+    for (const where of ['header', 'footer']) {
+      const group = doc.querySelector(`${where} [role=group]`)!;
+      expect(group.getAttribute('aria-label')).toBeTruthy();
+      const links = group.querySelectorAll('a[hreflang]');
+      expect(links.map((a) => a.getAttribute('hreflang'))).toEqual(others.map((code) => LANGS[code].htmlLang));
+      for (const a of links) {
+        const code = others.find((c) => LANGS[c].htmlLang === a.getAttribute('hreflang'))!;
+        expect(a.getAttribute('aria-label')).toBeUndefined();
+        expect(a.getAttribute('lang')).toBe(a.getAttribute('hreflang'));
+        expect(a.text).toBe(LANGS[code].label);
+        expect(a.hasAttribute('data-keep-hash')).toBe(!id);
+        expect(a.getAttribute('href')).toBe(alternates[code]);
+      }
+      expect(group.querySelectorAll('[aria-current]').map((e) => e.text)).toEqual([LANGS[lang].label]);
     }
   });
 });

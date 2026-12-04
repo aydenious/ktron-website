@@ -7,7 +7,7 @@ import { CLIP } from '../../src/components/scene/clock';
 import { STILLS, stateAt } from '../../src/components/scene/steps';
 import { HOOKS } from '../../src/components/scene/view';
 
-const pages = ['dist/index.html', 'dist/zh/index.html'];
+const pages = ['dist/index.html', 'dist/zh/index.html', 'dist/ms/index.html'];
 const stills = (file: string) => parse(readFileSync(file, 'utf8')).querySelectorAll('#how ol[data-stills] svg.scene');
 const hooked = (svg: HTMLElement) =>
   Object.keys(HOOKS).flatMap((h) => svg.querySelectorAll(`[data-${h}]`).map((el) => [h, el] as const));

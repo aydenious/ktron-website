@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../../src/i18n/en.json';
 import zh from '../../src/i18n/zh.json';
+import ms from '../../src/i18n/ms.json';
 import { FAQ_COUNT } from '../../src/faq';
 import { page } from './dist';
 
@@ -9,7 +10,7 @@ const SERVICES = ['trimming', 'deflashing', 'inspection', 'sorting', 'soldering'
 /** The hero shows the molded parts and the circuit board, so it is not read as parts work only. */
 const HERO_PHOTOS = ['hero', 'pcb'] as const;
 
-describe.each([['/', en], ['/zh/', zh]] as const)('%s sections', (path, s) => {
+describe.each([['/', en], ['/zh/', zh], ['/ms/', ms]] as const)('%s sections', (path, s) => {
   const doc = page(path);
   const text = (sel: string) => doc.querySelectorAll(sel).map((e) => e.text.trim());
   it('sections are in PRD order', () => {

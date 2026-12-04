@@ -177,7 +177,7 @@ test('the controls are real buttons outside any aria-hidden part, each at least 
   }
 });
 
-for (const [width, url] of [[320, '/'], [390, '/zh/']] as const) {
+for (const [width, url] of [[320, '/'], [390, '/zh/'], [375, '/ms/']] as const) {
   test(`the stage and its controls do not move from step to step (${width} px, ${url})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await open(page, url);
@@ -213,17 +213,22 @@ test('a Play pressed while less than 60 % of the stage shows is not undone by th
   await expect(how(page)).toHaveAttribute('data-play', 'paused');
 });
 
-test('the controls speak the page language in Chinese', async ({ page }) => {
-  await open(page, '/zh/');
-  await buildIdle(page);
-  await expect(toggle(page)).toHaveAccessibleName('播放');
-  await expect(dot(page, 3)).toHaveAttribute('aria-label', '第3步');
-  await showStage(page);
-  await playing(page);
-  await expect(toggle(page)).toHaveAccessibleName('暂停');
-  await fast(page, 19);
-  await expect(toggle(page)).toHaveAccessibleName('重播');
-});
+for (const [url, words] of [
+  ['/zh/', { play: '播放', step3: '第3步', pause: '暂停', replay: '重播' }],
+  ['/ms/', { play: 'Main', step3: 'Langkah 3', pause: 'Jeda', replay: 'Main semula' }],
+] as const) {
+  test(`the controls speak the page language (${url})`, async ({ page }) => {
+    await open(page, url);
+    await buildIdle(page);
+    await expect(toggle(page)).toHaveAccessibleName(words.play);
+    await expect(dot(page, 3)).toHaveAttribute('aria-label', words.step3);
+    await showStage(page);
+    await playing(page);
+    await expect(toggle(page)).toHaveAccessibleName(words.pause);
+    await fast(page, 19);
+    await expect(toggle(page)).toHaveAccessibleName(words.replay);
+  });
+}
 
 test('the page scrolls freely through the section: nothing pins and nothing snaps', async ({ page }, info) => {
   await open(page);
