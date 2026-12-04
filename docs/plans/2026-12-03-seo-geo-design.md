@@ -13,8 +13,8 @@ visible string is in `src/i18n/*.json`.
 - Ktron Engineering Enterprise (JM0870519-U), founded 2018, in Skudai, Johor.
 - Hand finishing of injection-molded plastic and rubber parts: trimming and rework (gates, runners, gate marks,
   burrs), deflashing (flash peeled off by hand), inspection (defects counted per lot; under 3x and 10x
-  microscopes only when the customer asks, owner 2026-12-04), sorting (good parts separated from rejects by eye), and hand soldering (wires soldered to boards, and
-  rework, by hand).
+  microscopes only when the customer asks, owner 2026-12-04), sorting (good parts separated from rejects by
+  eye), and hand soldering (wires soldered to boards, and rework, by hand).
 - Parts the copy may name: o-rings, seals, caps, lens holders, connectors, housings. Industries served: electronics
   and electrical.
 - Daily collection and return within 50 km of Kulai (Kulai, Senai, Sedenak, Seelong, Skudai, Johor Bahru, Tebrau,

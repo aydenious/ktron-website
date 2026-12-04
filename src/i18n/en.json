@@ -25,7 +25,7 @@
   "services.deflashing.name": "Deflashing",
   "services.deflashing.text": "Flash peeled off by hand, from plastic and rubber parts.",
   "services.inspection.name": "Inspection",
-  "services.inspection.text": "Checked with defects counted per lot, under 3x and 10x microscopes on request.",
+  "services.inspection.text": "Every lot checked and its defects counted; 3x and 10x microscopes on request.",
   "services.sorting.name": "Sorting",
   "services.sorting.text": "Good parts separated from rejects by eye.",
   "services.soldering.name": "Soldering",
