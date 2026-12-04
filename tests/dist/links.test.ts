@@ -26,6 +26,14 @@ describe('links, anchors, images (every page in dist)', () => {
         expect(doc.getElementById(id), `#${id}`).not.toBeNull();
       }
     });
+    it('every link to a section, here or on another page, lands on an id that page has', () => {
+      for (const a of doc.querySelectorAll('a[href]')) {
+        const [target, id] = a.getAttribute('href')!.split('#');
+        if (!id || !target.startsWith('/') || target.startsWith('//')) continue; // /path#id or /#id; a bare #id is the check above
+        expect(existsSync(toFile(target)), target).toBe(true);
+        expect(page(target).getElementById(id), `${target}#${id}`).not.toBeNull();
+      }
+    });
     it('every local link, image and script exists in dist', () => {
       const urls = [
         ...doc.querySelectorAll('[href]').map((e) => e.getAttribute('href')!),

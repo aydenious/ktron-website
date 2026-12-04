@@ -22,6 +22,15 @@ describe('service pages: their copy and the lists that choose it', () => {
       for (const id of SERVICE_IDS) expect(DICT[lang][`svc.${id}.desc`].length, `${lang} ${id}`).toBeLessThanOrEqual(150);
     }
   });
+  it('the Chinese description and intro of a service carry the same numbers as the English: no claim on one side only', () => {
+    const digits = (text: string) => (text.match(/\d+/g) ?? []).sort();
+    for (const id of SERVICE_IDS) {
+      for (const part of ['desc', 'intro'] as const) {
+        const key = `svc.${id}.${part}` as const;
+        expect(digits(DICT.zh[key]), key).toEqual(digits(DICT.en[key]));
+      }
+    }
+  });
   it('a service page is at /services/<id>/ in English and /zh/services/<id>/ in Chinese', () => {
     expect(servicePath('en', 'sorting')).toBe('/services/sorting/');
     expect(servicePath('zh', 'sorting')).toBe('/zh/services/sorting/');

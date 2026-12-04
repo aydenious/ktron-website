@@ -92,14 +92,25 @@ describe.each(SERVICE_PAGES)('$path', ({ path, lang, id, s, twin }) => {
     expect(main.querySelectorAll('#more a').map((a) => a.getAttribute('href'))).toEqual(
       SERVICE_IDS.filter((x) => x !== id).map((x) => servicePath(lang, x)));
   });
-  it('names a part only as "parts such as ...", and no tool or method', () => {
-    const text = main.text.replaceAll(s['svc.fact.parts'], '').replaceAll(s['faq.6.a'], '');
-    expect(text.match(PART_NAMES) ?? []).toEqual([]);
-    expect(main.text).not.toMatch(METHODS);
+  // Every place the page says something: its text, its title, its description, and the data for search engines.
+  // The business node holds the contact data (checked in seo.test.ts), so the copy checks read the other nodes.
+  const strings = (v: unknown): string[] =>
+    typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+  const graph: { '@type': string }[] = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.text)['@graph'];
+  const surfaces = {
+    text: main.text,
+    title: doc.querySelector('title')!.text,
+    description: doc.querySelector('meta[name=description]')!.getAttribute('content')!,
+    'JSON-LD': strings(graph.filter((n) => n['@type'] !== 'LocalBusiness')).join('\n'),
+  };
+  it.each(Object.entries(surfaces))('%s: names a part only as "parts such as ...", and no tool or method', (_, text) => {
+    const rest = text.replaceAll(s['svc.fact.parts'], '').replaceAll(s['faq.6.a'], '');
+    expect(rest.match(PART_NAMES) ?? []).toEqual([]);
+    expect(text).not.toMatch(METHODS);
   });
-  it('holds no number the owner has not stated, and no price', () => {
-    const found = (main.text.match(/\d[\d–.,]*/g) ?? []).map((n) => n.replace(/[.,]+$/, ''));
+  it.each(Object.entries(surfaces))('%s: holds no number the owner has not stated, and no price', (_, text) => {
+    const found = (text.match(/\d[\d–.,]*/g) ?? []).map((n) => n.replace(/[.,]+$/, ''));
     expect(found.filter((n) => !NUMBERS.has(n))).toEqual([]);
-    expect(priceWords(main.text)).toEqual([]);
+    expect(priceWords(text)).toEqual([]);
   });
 });
